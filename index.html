@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Truyền Thuyết Rồng - Bản Hồi Tưởng Offline</title>
+<style>
+  :root {
+    --bg: #f3efe6;
+    --panel: #fffdf8;
+    --border: #b8a586;
+    --header: #2d5a3c;
+    --header-text: #fef9e7;
+    --accent: #8b5a2b;
+    --danger: #a93226;
+    --text: #2c241b;
+    --muted: #6e5f4b;
+    --bar-bg: #e2d8c5;
+  }
+  * { box-sizing: border-box; font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
+  body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-size: 14px;
+  }
+  header {
+    background: var(--header); color: var(--header-text);
+    padding: 12px 16px; border-bottom: 3px solid #1e3d28;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+  }
+  header h1 { margin: 0; font-size: 18px; letter-spacing: 0.3px; }
+  .race-badge {
+    background: rgba(255,255,255,0.18); padding: 3px 10px;
+    border-radius: 12px; font-size: 12px;
+  }
+  .container { max-width: 980px; margin: 12px auto; padding: 0 10px 40px; }
+
+  /* Thanh tài nguyên */
+  .res-bar {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+    background: var(--panel); border: 1px solid var(--border);
+    padding: 10px; border-radius: 6px; margin-bottom: 12px;
+  }
+  .res-item { text-align: center; border-right: 1px dashed var(--border); }
+  .res-item:last-child { border-right: none; }
+  .res-name { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .res-val { font-size: 16px; font-weight: bold; color: var(--header); }
+  .res-rate { font-size: 11px; color: #5c7a3b; }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+  .tab-btn {
+    flex: 1; min-width: 90px; padding: 9px 10px;
+    background: #e5dccb; border: 1px solid var(--border);
+    border-radius: 5px; cursor: pointer; font-weight: 600; color: var(--text);
+  }
+  .tab-btn.active { background: var(--header); color: #fff; border-color: #1e3d28; }
+
+  /* Panel */
+  .panel {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 6px; padding: 14px; margin-bottom: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .panel h2 {
+    margin: 0 0 10px; font-size: 16px; color: var(--header);
+    border-bottom: 1px solid var(--border); padding-bottom: 6px;
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .card {
+    border: 1px solid var(--border); border-radius: 5px;
+    padding: 10px; background: #faf6ee;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+  }
+  .card-title { font-weight: bold; color: var(--accent); font-size: 14px; }
+  .card-desc { font-size: 12px; color: var(--muted); line-height: 1.4; }
+  .cost-line { font-size: 12px; background: #efe8da; padding: 4px 6px; border-radius: 4px; }
+  button.action {
+    background: var(--header); color: #fff; border: none;
+    padding: 8px 12px; border-radius: 4px; cursor: pointer; font-weight: 600;
+  }
+  button.action:disabled { background: #b5a998; cursor: not-allowed; }
+  button.btn-warn { background: var(--danger); }
+  button.btn-gold { background: #b7791f; }
+
+  .log-box {
+    background: #231f1a; color: #eae2d3; font-family: Consolas, monospace;
+    font-size: 12px; padding: 10px; border-radius: 5px;
+    max-height: 240px; overflow-y: auto; line-height: 1.5;
+  }
+  .log-time { color: #b5a27d; }
+  .log-win { color: #7bed9f; }
+  .log-lose { color: #ff7f50; }
+  .log-loot { color: #ffd700; }
+
+  .progress-wrap {
+    background: var(--bar-bg); border-radius: 4px; height: 14px; overflow: hidden; margin-top: 4px;
+  }
+  .progress-fill { background: #3c8d40; height: 100%; transition: width 0.3s; }
+  .hidden { display: none; }
+  .footer-bar { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 12px; color: var(--muted); flex-wrap: wrap; gap: 8px; }
+
+  @media (max-width: 640px) {
+    .res-bar { grid-template-columns: repeat(2, 1fr); }
+    .res-item { border-right: none; border-bottom: 1px dashed var(--border); padding-bottom: 4px; }
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🐉 TRUYỀN THUYẾT RỒNG (Bản Offline v1.1)</h1>
+  <span class="race-badge" id="raceDisplay">Chủng tộc: Nhân Loại</span>
+</header>
+
+<div class="container">
+  <!-- Thanh tài nguyên -->
+  <div class="res-bar">
+    <div class="res-item">
+      <div class="res-name">🌲 Gỗ</div>
+      <div class="res-val" id="resWood">0</div>
+      <div class="res-rate" id="rateWood">+0/phút</div>
+    </div>
+    <div class="res-item">
+      <div class="res-name">🪨 Đá</div>
+      <div class="res-val" id="resStone">0</div>
+      <div class="res-rate" id="rateStone">+0/phút</div>
+    </div>
+    <div class="res-item">
+      <div class="res-name">⛏️ Sắt</div>
+      <div class="res-val" id="resIron">0</div>
+      <div class="res-rate" id="rateIron">+0/phút</div>
+    </div>
+    <div class="res-item">
+      <div class="res-name">💰 Vàng</div>
+      <div class="res-val" id="resGold">0</div>
+      <div class="res-rate" id="rateGold">+0/phút</div>
+    </div>
+  </div>
+
+  <!-- Thanh điều hướng -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('city', this)">🏰 Thành Trì</button>
+    <button class="tab-btn" onclick="switchTab('army', this)">⚔️ Quân Đội</button>
+    <button class="tab-btn" onclick="switchTab('hero', this)">🦸 Anh Hùng</button>
+    <button class="tab-btn" onclick="switchTab('map', this)">🗺️ Bản Đồ</button>
+    <button class="tab-btn" onclick="switchTab('log', this)">📜 Chiến Báo</button>
+  </div>
+
+  <!-- Thông báo hành quân / xây dựng -->
+  <div id="activeQueue" class="panel hidden">
+    <h2 style="font-size:14px; margin-bottom:6px;">⏳ Hoạt động đang diễn ra</h2>
+    <div id="queueText"></div>
+    <div class="progress-wrap"><div class="progress-fill" id="queueBar" style="width:0%"></div></div>
+  </div>
+
+  <!-- TAB 1: THÀNH TRÌ -->
+  <div id="tab-city" class="panel">
+    <h2>Công Trình Thành Trì</h2>
+    <div class="grid-2" id="buildingList"></div>
+  </div>
+
+  <!-- TAB 2: QUÂN ĐỘI -->
+  <div id="tab-army" class="panel hidden">
+    <h2>Chiêu Mộ Binh Chủng (Tổng lực chiến: <span id="armyPower">0</span>)</h2>
+    <div class="grid-2" id="unitList"></div>
+  </div>
+
+  <!-- TAB 3: ANH HÙNG -->
+  <div id="tab-hero" class="panel hidden">
+    <h2>Thông Tin Anh Hùng</h2>
+    <div class="card">
+      <div class="card-title" id="heroName">Hiệp Sĩ Rồng - Cấp 1</div>
+      <div class="card-desc" id="heroStats"></div>
+      <div class="progress-wrap"><div class="progress-fill" id="heroExpBar" style="width:0%; background:#b7791f;"></div></div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;">
+        <button class="action btn-gold" onclick="upgradeHeroStat('atk')">+1 Tấn Công (50 Vàng)</button>
+        <button class="action btn-gold" onclick="upgradeHeroStat('def')">+1 Phòng Thủ (50 Vàng)</button>
+        <button class="action" onclick="healHero()">Hồi đầy Sinh Lực (30 Vàng)</button>
+      </div>
+    </div>
+    <h2 style="margin-top:14px;">Túi Trang Bị</h2>
+    <div id="inventoryList" class="grid-2"></div>
+  </div>
+
+  <!-- TAB 4: BẢN ĐỒ -->
+  <div id="tab-map" class="panel hidden">
+    <h2>Viễn Chinh & Đánh Mỏ Ngoài Thành</h2>
+    <div class="grid-2" id="mapList"></div>
+  </div>
+
+  <!-- TAB 5: CHIẾN BÁO -->
+  <div id="tab-log" class="panel hidden">
+    <h2>Nhật Ký & Chiến Báo</h2>
+    <div class="log-box" id="logBox"></div>
+  </div>
+
+  <div class="footer-bar">
+    <span>💾 Tự động lưu dữ liệu offline mỗi 5 giây</span>
+    <div style="display:flex; gap:6px;">
+      <button class="action" style="padding:5px 10px; font-size:12px; background:#6e5f4b;" onclick="changeRace()">Đổi chủng tộc</button>
+      <button class="action btn-warn" style="padding:5px 10px; font-size:12px;" onclick="resetGame()">Chơi lại từ đầu</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SAVE_KEY = "ttr_offline_v1_1";
+
+const DEFAULT_STATE = {
+  race: "Nhân Loại",
+  lastTick: Date.now(),
+  res: { wood: 300, stone: 300, iron: 200, gold: 250 },
+  buildings: {
+    lumber: 1,
+    quarry: 1,
+    mine: 1,
+    market: 1,
+    barracks: 1
+  },
+  army: {
+    swordsman: 5,
+    archer: 2,
+    knight: 0,
+    dragon: 0
+  },
+  hero: {
+    name: "Kỵ Sĩ Rồng",
+    lvl: 1,
+    exp: 0,
+    expNext: 100,
+    hp: 100,
+    maxHp: 100,
+    atk: 12,
+    def: 8,
+    bonusAtk: 0,
+    bonusDef: 0
+  },
+  inventory: [],
+  queue: null,
+  logs: ["<span class='log-time'>[Khởi đầu]</span> Chào mừng bạn quay lại vùng đất Truyền Thuyết Rồng!"]
+};
+
+const BUILDINGS = [
+  { id: "lumber", name: "Xưởng Gỗ", desc: "Tăng sản lượng Gỗ khai thác mỗi phút.", baseCost: { wood: 80, stone: 60, iron: 20, gold: 0 } },
+  { id: "quarry", name: "Mỏ Đá", desc: "Tăng sản lượng Đá khai thác mỗi phút.", baseCost: { wood: 70, stone: 70, iron: 30, gold: 0 } },
+  { id: "mine", name: "Mỏ Sắt", desc: "Tăng sản lượng Sắt khai thác mỗi phút.", baseCost: { wood: 90, stone: 80, iron: 40, gold: 20 } },
+  { id: "market", name: "Chợ & Thuế", desc: "Tăng sản lượng Vàng thu được mỗi phút.", baseCost: { wood: 100, stone: 80, iron: 50, gold: 50 } },
+  { id: "barracks", name: "Trại Lính", desc: "Nâng cấp giúp mở khóa binh chủng mạnh hơn.", baseCost: { wood: 120, stone: 100, iron: 80, gold: 60 } }
+];
+
+const UNITS = [
+  { id: "swordsman", name: "Bộ Binh", atk: 10, def: 8, reqBarracks: 1, cost: { wood: 40, stone: 10, iron: 25, gold: 15 } },
+  { id: "archer", name: "Cung Thủ", atk: 18, def: 5, reqBarracks: 1, cost: { wood: 70, stone: 10, iron: 20, gold: 30 } },
+  { id: "knight", name: "Kỵ Binh", atk: 42, def: 28, reqBarracks: 2, cost: { wood: 120, stone: 40, iron: 100, gold: 80 } },
+  { id: "dragon", name: "Rồng Chiến", atk: 160, def: 120, reqBarracks: 4, cost: { wood: 400, stone: 300, iron: 350, gold: 300 } }
+];
+
+const MAPS = [
+  { id: "goblin", name: "Trại Yêu Tinh (Cấp 1)", power: 55, time: 10, reward: { wood: 120, stone: 100, iron: 80, gold: 90, exp: 35 }, dropRate: 0.35 },
+  { id: "wolf", name: "Mỏ Hoang Sói Xám (Cấp 2)", power: 160, time: 18, reward: { wood: 260, stone: 240, iron: 200, gold: 180, exp: 80 }, dropRate: 0.45 },
+  { id: "undead", name: "Hầm Mộ Xác Sống (Cấp 3)", power: 420, time: 25, reward: { wood: 550, stone: 500, iron: 450, gold: 400, exp: 160 }, dropRate: 0.55 },
+  { id: "dragon_lair", name: "Hang Rồng Cổ Đại (Trùm)", power: 1200, time: 40, reward: { wood: 1500, stone: 1500, iron: 1200, gold: 1500, exp: 400 }, dropRate: 0.9 }
+];
+
+const LOOT_POOL = [
+  { name: "Kiếm Thép Cổ", atk: 8, def: 0 },
+  { name: "Khiên Sồi Rồng", atk: 0, def: 8 },
+  { name: "Giáp Vảy Bạc", atk: 4, def: 14 },
+  { name: "Nhẫn Huyết Long", atk: 15, def: 6 },
+  { name: "Trường Thương Thần", atk: 24, def: 10 }
+];
+
+let state = loadGame();
+
+function loadGame() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_STATE));
+}
+
+function saveGame() {
+  state.lastTick = Date.now();
+  localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+}
+
+function getRatesPerMin() {
+  return {
+    wood: 18 * state.buildings.lumber,
+    stone: 16 * state.buildings.quarry,
+    iron: 14 * state.buildings.mine,
+    gold: 12 * state.buildings.market
+  };
+}
+
+function addLog(msg) {
+  const t = new Date().toLocaleTimeString("vi-VN", { hour12: false });
+  state.logs.unshift(`<span class="log-time">[${t}]</span> ${msg}`);
+  if (state.logs.length > 60) state.logs.pop();
+}
+
+function getBuildingCost(b) {
+  const lvl = state.buildings[b.id];
+  const mul = Math.pow(1.45, lvl - 1);
+  return {
+    wood: Math.floor(b.baseCost.wood * mul),
+    stone: Math.floor(b.baseCost.stone * mul),
+    iron: Math.floor(b.baseCost.iron * mul),
+    gold: Math.floor(b.baseCost.gold * mul)
+  };
+}
+
+function canAfford(cost) {
+  return state.res.wood >= cost.wood && state.res.stone >= cost.stone &&
+         state.res.iron >= cost.iron && state.res.gold >= cost.gold;
+}
+
+function pay(cost) {
+  state.res.wood -= cost.wood;
+  state.res.stone -= cost.stone;
+  state.res.iron -= cost.iron;
+  state.res.gold -= cost.gold;
+}
+
+function getHeroPower() {
+  return (state.hero.atk + state.hero.bonusAtk) * 2 + (state.hero.def + state.hero.bonusDef);
+}
+
+function getArmyPower() {
+  let p = 0;
+  UNITS.forEach(u => {
+    p += (state.army[u.id] || 0) * (u.atk + u.def * 0.5);
+  });
+  return Math.floor(p + getHeroPower());
+}
+
+function upgradeBuilding(id) {
+  if (state.queue) return alert("Đang có hoạt động khác, vui lòng chờ hoàn tất!");
+  const b = BUILDINGS.find(x => x.id === id);
+  const cost = getBuildingCost(b);
+  if (!canAfford(cost)) return alert("Không đủ tài nguyên để nâng cấp!");
+  pay(cost);
+  const sec = 5 + state.buildings[id] * 4;
+  state.queue = { type: "build", target: id, label: `Đang nâng cấp ${b.name} lên cấp ${state.buildings[id] + 1}`, endTime: Date.now() + sec * 1000, totalSec: sec };
+  addLog(`Bắt đầu nâng cấp <b>${b.name}</b> lên cấp ${state.buildings[id] + 1} (${sec} giây).`);
+  render();
+}
+
+function recruitUnit(id) {
+  const u = UNITS.find(x => x.id === id);
+  if (state.buildings.barracks < u.reqBarracks) return alert(`Cần Trại Lính cấp ${u.reqBarracks}!`);
+  if (!canAfford(u.cost)) return alert("Không đủ tài nguyên!");
+  pay(u.cost);
+  state.army[id] = (state.army[id] || 0) + 1;
+  addLog(`Chiêu mộ thành công <b>1 ${u.name}</b>.`);
+  render();
+}
+
+function marchToMap(id) {
+  if (state.queue) return alert("Đang có hoạt động khác, vui lòng chờ hoàn tất!");
+  if (state.hero.hp <= 15) return alert("Anh hùng đang kiệt sức, hãy hồi phục Sinh Lực trước!");
+  const m = MAPS.find(x => x.id === id);
+  state.queue = { type: "march", target: id, label: `Quân đoàn đang tiến đánh ${m.name}`, endTime: Date.now() + m.time * 1000, totalSec: m.time };
+  addLog(`Xuất quân tiến đánh <b>${m.name}</b> (thời gian hành quân: ${m.time} giây).`);
+  render();
+}
+
+function resolveBattle(mapId) {
+  const m = MAPS.find(x => x.id === mapId);
+  const myPow = getArmyPower();
+  if (myPow >= m.power) {
+    state.res.wood += m.reward.wood;
+    state.res.stone += m.reward.stone;
+    state.res.iron += m.reward.iron;
+    state.res.gold += m.reward.gold;
+    state.hero.exp += m.reward.exp;
+    const hpLoss = Math.max(5, Math.floor((m.power / myPow) * 28));
+    state.hero.hp = Math.max(10, state.hero.hp - hpLoss);
+
+    let msg = `<span class="log-win">[CHIẾN THẮNG]</span> Đánh bại <b>${m.name}</b>! Thu được +${m.reward.wood} Gỗ, +${m.reward.stone} Đá, +${m.reward.iron} Sắt, +${m.reward.gold} Vàng, +${m.reward.exp} Kinh nghiệm (mất ${hpLoss} Sinh lực).`;
+    if (Math.random() < m.dropRate) {
+      const item = LOOT_POOL[Math.floor(Math.random() * LOOT_POOL.length)];
+      state.inventory.push(item);
+      state.hero.bonusAtk += item.atk;
+      state.hero.bonusDef += item.def;
+      msg += ` <span class="log-loot">Nhặt được trang bị: ${item.name} (+${item.atk} Công, +${item.def} Thủ)!</span>`;
+    }
+    addLog(msg);
+
+    while (state.hero.exp >= state.hero.expNext) {
+      state.hero.exp -= state.hero.expNext;
+      state.hero.lvl += 1;
+      state.hero.expNext = Math.floor(state.hero.expNext * 1.5);
+      state.hero.maxHp += 25;
+      state.hero.hp = state.hero.maxHp;
+      state.hero.atk += 5;
+      state.hero.def += 4;
+      addLog(`<span class="log-loot">★ Anh hùng thăng cấp ${state.hero.lvl}! Chỉ số tăng mạnh và hồi đầy Sinh lực.</span>`);
+    }
+  } else {
+    state.hero.hp = Math.max(5, state.hero.hp - 35);
+    if (state.army.swordsman > 0) state.army.swordsman = Math.max(0, state.army.swordsman - 1);
+    addLog(`<span class="log-lose">[THẤT BẠI]</span> Trước <b>${m.name}</b> (lực chiến địch: ${m.power} > bạn: ${myPow}). Hãy luyện thêm quân!`);
+  }
+}
+
+function upgradeHeroStat(stat) {
+  if (state.res.gold < 50) return alert("Cần 50 Vàng!");
+  state.res.gold -= 50;
+  state.hero[stat] += 1;
+  addLog(`Cường hóa Anh hùng: +1 ${stat === "atk" ? "Tấn công" : "Phòng thủ"}.`);
+  render();
+}
+
+function healHero() {
+  if (state.res.gold < 30) return alert("Cần 30 Vàng!");
+  state.res.gold -= 30;
+  state.hero.hp = state.hero.maxHp;
+  addLog("Anh hùng đã hồi đầy Sinh lực.");
+  render();
+}
+
+function switchTab(tab, btn) {
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.querySelectorAll(".container > .panel[id^='tab-']").forEach(p => p.classList.add("hidden"));
+  if (btn) btn.classList.add("active");
+  document.getElementById("tab-" + tab).classList.remove("hidden");
+  render();
+}
+
+function changeRace() {
+  const races = ["Nhân Loại", "Tiên Tộc", "Ác Ma", "Bán Nhân"];
+  const next = races[(races.indexOf(state.race) + 1) % races.length];
+  state.race = next;
+  addLog(`Đã đổi chủng tộc sang <b>${next}</b>.`);
+  render();
+}
+
+function resetGame() {
+  if (!confirm("Bạn chắc chắn muốn xóa toàn bộ tiến độ và chơi lại từ đầu?")) return;
+  localStorage.removeItem(SAVE_KEY);
+  state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+  render();
+}
+
+function tick() {
+  const now = Date.now();
+  const elapsedSec = (now - state.lastTick) / 1000;
+  if (elapsedSec > 0) {
+    const rates = getRatesPerMin();
+    state.res.wood += (rates.wood / 60) * elapsedSec;
+    state.res.stone += (rates.stone / 60) * elapsedSec;
+    state.res.iron += (rates.iron / 60) * elapsedSec;
+    state.res.gold += (rates.gold / 60) * elapsedSec;
+    state.lastTick = now;
+  }
+
+  if (state.queue && now >= state.queue.endTime) {
+    const q = state.queue;
+    state.queue = null;
+    if (q.type === "build") {
+      state.buildings[q.target] += 1;
+      addLog(`<span class="log-win">Hoàn tất nâng cấp!</span> Công trình đạt cấp ${state.buildings[q.target]}.`);
+    } else if (q.type === "march") {
+      resolveBattle(q.target);
+    }
+    saveGame();
+  }
+  render();
+}
+
+function render() {
+  const rates = getRatesPerMin();
+  document.getElementById("raceDisplay").textContent = "Chủng tộc: " + state.race;
+  document.getElementById("resWood").textContent = Math.floor(state.res.wood);
+  document.getElementById("resStone").textContent = Math.floor(state.res.stone);
+  document.getElementById("resIron").textContent = Math.floor(state.res.iron);
+  document.getElementById("resGold").textContent = Math.floor(state.res.gold);
+  document.getElementById("rateWood").textContent = `+${rates.wood}/phút`;
+  document.getElementById("rateStone").textContent = `+${rates.stone}/phút`;
+  document.getElementById("rateIron").textContent = `+${rates.iron}/phút`;
+  document.getElementById("rateGold").textContent = `+${rates.gold}/phút`;
+
+  const qBox = document.getElementById("activeQueue");
+  if (state.queue) {
+    qBox.classList.remove("hidden");
+    const remain = Math.max(0, Math.ceil((state.queue.endTime - Date.now()) / 1000));
+    const pct = Math.min(100, ((state.queue.totalSec - remain) / state.queue.totalSec) * 100);
+    document.getElementById("queueText").textContent = `${state.queue.label} — còn ${remain} giây`;
+    document.getElementById("queueBar").style.width = pct + "%";
+  } else {
+    qBox.classList.add("hidden");
+  }
+
+  document.getElementById("buildingList").innerHTML = BUILDINGS.map(b => {
+    const lvl = state.buildings[b.id];
+    const c = getBuildingCost(b);
+    return `<div class="card">
+      <div>
+        <div class="card-title">${b.name} (Cấp ${lvl})</div>
+        <div class="card-desc">${b.desc}</div>
+        <div class="cost-line">🌲${c.wood} 🪨${c.stone} ⛏️${c.iron} 💰${c.gold}</div>
+      </div>
+      <button class="action" ${(!canAfford(c) || state.queue) ? "disabled" : ""} onclick="upgradeBuilding('${b.id}')">Nâng cấp lên cấp ${lvl + 1}</button>
+    </div>`;
+  }).join("");
+
+  document.getElementById("armyPower").textContent = getArmyPower();
+  document.getElementById("unitList").innerHTML = UNITS.map(u => {
+    const qty = state.army[u.id] || 0;
+    const locked = state.buildings.barracks < u.reqBarracks;
+    return `<div class="card">
+      <div>
+        <div class="card-title">${u.name} — Đang có: ${qty}</div>
+        <div class="card-desc">Công: ${u.atk} | Thủ: ${u.def} ${locked ? `| <b style='color:#a93226'>Cần Trại Lính cấp ${u.reqBarracks}</b>` : ""}</div>
+        <div class="cost-line">🌲${u.cost.wood} 🪨${u.cost.stone} ⛏️${u.cost.iron} 💰${u.cost.gold}</div>
+      </div>
+      <button class="action" ${(locked || !canAfford(u.cost)) ? "disabled" : ""} onclick="recruitUnit('${u.id}')">Chiêu mộ +1</button>
+    </div>`;
+  }).join("");
+
+  document.getElementById("heroName").textContent = `${state.hero.name} - Cấp ${state.hero.lvl} (Lực chiến tướng: ${getHeroPower()})`;
+  document.getElementById("heroStats").innerHTML =
+    `Sinh lực: <b>${state.hero.hp}/${state.hero.maxHp}</b> | Tấn công: <b>${state.hero.atk} (+${state.hero.bonusAtk})</b> | Phòng thủ: <b>${state.hero.def} (+${state.hero.bonusDef})</b> | Kinh nghiệm: ${state.hero.exp}/${state.hero.expNext}`;
+  document.getElementById("heroExpBar").style.width = Math.min(100, (state.hero.exp / state.hero.expNext) * 100) + "%";
+
+  document.getElementById("inventoryList").innerHTML = state.inventory.length
+    ? state.inventory.map(it => `<div class="card"><div class="card-title">${it.name}</div><div class="card-desc">+${it.atk} Tấn công | +${it.def} Phòng thủ (Đã tự động trang bị)</div></div>`).join("")
+    : `<div class="card-desc">Chưa có trang bị nào. Hãy ra Bản Đồ đánh quái để săn đồ!</div>`;
+
+  document.getElementById("mapList").innerHTML = MAPS.map(m => {
+    return `<div class="card">
+      <div>
+        <div class="card-title">${m.name}</div>
+        <div class="card-desc">Lực chiến địch: <b>${m.power}</b> | Hành quân: ${m.time} giây | Tỉ lệ rớt đồ: ${Math.round(m.dropRate*100)}%</div>
+        <div class="cost-line">Thưởng: 🌲${m.reward.wood} 🪨${m.reward.stone} ⛏️${m.reward.iron} 💰${m.reward.gold} ⭐${m.reward.exp} Kinh nghiệm</div>
+      </div>
+      <button class="action" ${state.queue ? "disabled" : ""} onclick="marchToMap('${m.id}')">Xuất quân tấn công</button>
+    </div>`;
+  }).join("");
+
+  document.getElementById("logBox").innerHTML = state.logs.join("<br>");
+}
+
+setInterval(tick, 1000);
+setInterval(saveGame, 5000);
+tick();
+</script>
+</body>
+</html>
