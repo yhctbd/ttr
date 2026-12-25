@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Truyền Thuyết Rồng v3.1</title>
+<title>Truyền Thuyết Rồng v3.2</title>
 <style>
   :root {
     --bg: #e9e2d0;
@@ -19,6 +19,7 @@
     --muted: #6e5f4b;
     --bar-bg: #e2d8c5;
     --info: #2471a3;
+    --purple: #6c3483;
   }
   * { box-sizing: border-box; font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
   body {
@@ -82,7 +83,7 @@
   /* Bố cục chính */
   .page-layout {
     display: grid;
-    grid-template-columns: 100px 1fr 270px;
+    grid-template-columns: 90px 1fr 280px;
     min-height: calc(100vh - 50px);
     gap: 0;
   }
@@ -94,7 +95,7 @@
   }
   .side-scenery svg { width: 100%; height: 100%; display: block; }
 
-  .container { max-width: 1080px; width: 100%; margin: 0 auto; padding: 10px 12px 48px; }
+  .container { max-width: 1100px; width: 100%; margin: 0 auto; padding: 10px 12px 48px; }
 
   /* Sidebar phải cố định */
   .right-sidebar {
@@ -105,7 +106,7 @@
   }
   .minimap-widget {
     background: #fffdf8; border: 2px solid var(--header); border-radius: 8px;
-    padding: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.12); flex-shrink: 0;
+    padding: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.18); flex-shrink: 0;
   }
   .minimap-head {
     display: flex; justify-content: space-between; align-items: center;
@@ -116,21 +117,24 @@
     border: 1px solid var(--border); background: #efe8da; border-radius: 3px; cursor: pointer;
   }
   .minimap-viewport {
-    width: 100%; height: 220px; overflow: hidden; border: 1px solid #6e5f4b;
-    border-radius: 4px; background: #4f7a42; position: relative; cursor: crosshair;
+    width: 100%; height: 240px; overflow: hidden; border: 2px solid #1e3b4f;
+    border-radius: 6px;
+    background: radial-gradient(circle at 50% 45%, #1d6fa5 0%, #0d3b66 100%);
+    position: relative; cursor: crosshair;
+    box-shadow: inset 0 0 18px rgba(0,0,0,0.45);
   }
   #minimapCanvas {
-    width: 100%; height: 100%; display: block; image-rendering: pixelated;
+    width: 100%; height: 100%; display: block;
     transform-origin: center center; transition: transform 0.15s;
   }
   .minimap-legend {
-    display: flex; flex-wrap: wrap; gap: 5px; font-size: 10px; margin-top: 4px; color: var(--muted);
+    display: flex; flex-wrap: wrap; gap: 5px; font-size: 9.5px; margin-top: 4px; color: var(--muted);
   }
   .legend-dot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 2px; vertical-align: middle; }
 
   .sidebar-log-widget {
     background: #fffdf8; border: 2px solid var(--accent); border-radius: 8px;
-    padding: 6px; display: flex; flex-direction: column; flex: 1; min-height: 160px;
+    padding: 6px; display: flex; flex-direction: column; flex: 1; min-height: 150px;
     box-shadow: 0 2px 8px rgba(0,0,0,0.1);
   }
   .sidebar-log-head {
@@ -140,7 +144,7 @@
   }
   .log-box {
     background: #1f1b16; color: #eae2d3; font-family: Consolas, monospace;
-    font-size: 11px; padding: 7px; border-radius: 5px;
+    font-size: 10.5px; padding: 7px; border-radius: 5px;
     flex: 1; overflow-y: auto; line-height: 1.45;
   }
   .log-time { color: #b5a27d; }
@@ -148,6 +152,7 @@
   .log-lose { color: #ff7f50; }
   .log-loot { color: #ffd700; }
   .log-scout { color: #70d6ff; }
+  .log-bot { color: #f8a5c2; }
 
   /* Thanh tài nguyên */
   .res-bar {
@@ -161,12 +166,12 @@
   .res-val { font-size: 15px; font-weight: 700; color: var(--header); }
   .res-rate { font-size: 10.5px; color: #5c7a3b; }
 
-  /* Tabs */
-  .tabs { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+  /* Tabs: Chỉ giữ đúng 4 tab chính Thành trì - Quân đội - Anh hùng - Bản đồ */
+  .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
   .tab-btn {
-    flex: 1; min-width: 80px; padding: 8px 6px;
+    padding: 9px 6px;
     background: #e5dccb; border: 1px solid var(--border);
-    border-radius: 5px; cursor: pointer; font-weight: 700; color: var(--text); font-size: 12.5px;
+    border-radius: 5px; cursor: pointer; font-weight: 700; color: var(--text); font-size: 13px;
   }
   .tab-btn.active { background: var(--header); color: #fff; border-color: var(--header-dark); }
 
@@ -207,6 +212,12 @@
     background: #f3e5f5; border: 1px solid #c39bd3; color: #5b2c6f;
     font-size: 11px; padding: 3px 6px; border-radius: 4px;
   }
+  .rare-mat-box {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px;
+  }
+  .rare-mat-card {
+    background: #fffdf8; border: 1px solid #c39bd3; border-radius: 6px; padding: 6px; text-align: center; font-size: 11.5px;
+  }
 
   button.action {
     background: var(--header); color: #fff; border: none;
@@ -216,16 +227,26 @@
   button.btn-warn { background: var(--danger); }
   button.btn-gold { background: var(--gold); }
   button.btn-info { background: var(--info); }
+  button.btn-purple { background: var(--purple); }
   .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
 
-  /* Bố cục Tab Bản Đồ */
+  /* Bố cục Tab Bản Đồ: Thông tin ô + Hầm trú ẩn ngay bên dưới cột trái */
   .map-tab-layout {
-    display: grid; grid-template-columns: 260px 1fr; gap: 10px; align-items: start;
+    display: grid; grid-template-columns: 270px 1fr; gap: 10px; align-items: start;
+  }
+  .map-left-col {
+    display: flex; flex-direction: column; gap: 8px; position: sticky; top: 58px;
   }
   .map-left-info {
-    position: sticky; top: 58px;
     background: #faf6ee; border: 2px solid var(--accent); border-radius: 6px; padding: 10px;
-    display: flex; flex-direction: column; gap: 7px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .map-bunker-box {
+    background: #f2f9f4; border: 2px solid #27ae60; border-radius: 6px; padding: 8px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .map-bunker-item {
+    background: #fffdf8; border: 1px solid #a9dfbf; border-radius: 4px; padding: 6px; font-size: 11.5px;
   }
   .map-left-info select, .map-left-info input {
     width: 100%; padding: 5px 6px; border: 1px solid var(--border); border-radius: 4px; font-size: 12px; background: #fffdf8;
@@ -234,11 +255,11 @@
     font-size: 11px; font-weight: 700; color: var(--muted); display: block; margin-top: 2px;
   }
   .map-scroll-box {
-    width: 100%; height: 490px; overflow: auto;
-    border: 2px solid #2f4526; border-radius: 6px; background: #4a6b3b; position: relative;
+    width: 100%; height: 540px; overflow: auto;
+    border: 2px solid #1e3b4f; border-radius: 6px; background: #1a5276; position: relative;
   }
   #worldCanvas {
-    display: block; cursor: pointer; image-rendering: pixelated;
+    display: block; cursor: pointer;
   }
 
   /* Sao anh hùng */
@@ -269,16 +290,16 @@
   .footer-bar { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 11.5px; color: var(--muted); flex-wrap: wrap; gap: 8px; }
 
   @media (max-width: 1150px) {
-    .page-layout { grid-template-columns: 1fr 250px; }
+    .page-layout { grid-template-columns: 1fr 260px; }
     .side-scenery { display: none; }
   }
   @media (max-width: 820px) {
     .page-layout { grid-template-columns: 1fr; }
     .right-sidebar { position: static; height: auto; border-left: none; border-top: 2px solid #9d8b6f; }
     .map-tab-layout { grid-template-columns: 1fr; }
-    .map-left-info { position: static; }
+    .map-left-col { position: static; }
     .res-bar { grid-template-columns: repeat(2, 1fr); }
-    .grid-2, .grid-3, .equip-slots { grid-template-columns: 1fr; }
+    .grid-2, .grid-3, .equip-slots, .rare-mat-box { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -288,7 +309,7 @@
 <div id="authOverlay" class="auth-overlay">
   <div class="auth-box">
     <h1>🐉 Truyền Thuyết Rồng</h1>
-    <div class="auth-sub">Phiên bản v3.1</div>
+    <div class="auth-sub">Phiên bản v3.2</div>
     <div class="auth-field">
       <label for="loginUser">Tên đăng nhập</label>
       <input type="text" id="loginUser" placeholder="Nhập tài khoản..." autocomplete="username" />
@@ -311,7 +332,7 @@
 
 <!-- THANH TIÊU ĐỀ -->
 <header>
-  <h1>🐉 TRUYỀN THUYẾT RỒNG (v3.1)</h1>
+  <h1>🐉 TRUYỀN THUYẾT RỒNG (v3.2)</h1>
   <div class="header-right">
     <span class="race-badge" id="userBadge">Tài khoản: ---</span>
     <span class="race-badge" id="raceDisplay">Chủng tộc: Nhân Loại</span>
@@ -358,13 +379,12 @@
       </div>
     </div>
 
-    <!-- Thanh Tab -->
+    <!-- Đúng 4 Tab chính: Thành trì - Quân đội - Anh hùng - Bản đồ -->
     <div class="tabs">
       <button class="tab-btn active" onclick="switchTab('city', this)">🏰 Thành Trì</button>
       <button class="tab-btn" onclick="switchTab('army', this)">⚔️ Quân Đội</button>
       <button class="tab-btn" onclick="switchTab('hero', this)">🦸 Anh Hùng</button>
       <button class="tab-btn" onclick="switchTab('map', this)">🗺️ Bản Đồ</button>
-      <button class="tab-btn" onclick="switchTab('bunker', this)">🛡️ Hầm Trú Ẩn</button>
     </div>
 
     <!-- Tiến trình xây dựng -->
@@ -377,10 +397,10 @@
       <div class="progress-wrap"><div class="progress-fill" id="queueBar" style="width:0%"></div></div>
     </div>
 
-    <!-- Danh sách các đạo quân đang hành quân -->
+    <!-- Danh sách đạo quân đang hoạt động (gồm cả lính đóng trong hầm trú ẩn) -->
     <div id="marchesPanel" class="panel hidden">
       <h2 style="font-size:13.5px; margin-bottom:5px;">
-        <span>🚩 Đạo quân đang di chuyển (<span id="marchCountTxt">0/1</span>)</span>
+        <span>🚩 Đạo quân hoạt động (<span id="marchCountTxt">0/1</span>)</span>
       </h2>
       <div id="marchesList"></div>
     </div>
@@ -395,12 +415,11 @@
     <div id="tab-army" class="panel hidden">
       <h2>Quân Đội (Lực chiến: <span id="armyPower">0</span>)</h2>
       <div class="grid-2" id="unitList"></div>
-
       <h2 style="margin-top:12px;">🏥 Nhà Cứu Thương</h2>
       <div class="card" id="hospitalBox"></div>
     </div>
 
-    <!-- TAB 3: ANH HÙNG -->
+    <!-- TAB 3: ANH HÙNG & NHÀ THĂNG HOA TRANG BỊ -->
     <div id="tab-hero" class="panel hidden">
       <h2>
         <span>Anh Hùng</span>
@@ -432,28 +451,34 @@
         <div class="grid-3" id="skillList" style="margin-top:6px;"></div>
       </div>
 
+      <h2 style="margin-top:12px;">✨ Nhà Thăng Hoa Trang Bị</h2>
+      <div class="card" id="ascensionHouse"></div>
+
       <h2 style="margin-top:12px;">Danh Sách Anh Hùng (<span id="heroCount">1</span>)</h2>
       <div id="rosterList" class="grid-2"></div>
 
-      <h2 style="margin-top:12px;">Túi Trang Bị</h2>
+      <h2 style="margin-top:12px;">
+        <span>Túi Trang Bị</span>
+        <button class="action btn-purple" style="font-size:11px;padding:4px 8px;" onclick="buyRaceExclusive()">👑 Mua Trang Bị Chủng Tộc (600V)</button>
+      </h2>
       <div id="inventoryList" class="grid-2"></div>
     </div>
 
-    <!-- TAB 4: BẢN ĐỒ -->
+    <!-- TAB 4: BẢN ĐỒ (HẦM TRÚ ẨN NẰM DƯỚI THÔNG TIN BẢN ĐỒ) -->
     <div id="tab-map" class="panel hidden">
       <h2>Bản Đồ Thế Giới</h2>
       <div class="map-tab-layout">
-        <div class="map-left-info" id="selectedTileInfo"></div>
+        <div class="map-left-col">
+          <div class="map-left-info" id="selectedTileInfo"></div>
+          <div class="map-bunker-box">
+            <div style="font-size:12.5px;font-weight:700;color:#1e8449;">🛡️ Hầm Trú Ẩn</div>
+            <div id="bunkerListSide"></div>
+          </div>
+        </div>
         <div class="map-scroll-box" id="mapScrollBox">
           <canvas id="worldCanvas"></canvas>
         </div>
       </div>
-    </div>
-
-    <!-- TAB 5: HẦM TRÚ ẨN -->
-    <div id="tab-bunker" class="panel hidden">
-      <h2>Hầm Trú Ẩn</h2>
-      <div class="grid-2" id="bunkerList"></div>
     </div>
 
     <div class="footer-bar">
@@ -469,23 +494,22 @@
   <aside class="right-sidebar">
     <div class="minimap-widget">
       <div class="minimap-head">
-        <span>🗺️ Bản đồ mini</span>
+        <span>🗺️ Bản đồ Việt Nam</span>
         <span class="minimap-zoom">
           <button onclick="zoomMini(-0.3)">-</button>
           <button onclick="zoomMini(0.3)">+</button>
         </span>
       </div>
       <div class="minimap-viewport" id="minimapViewport">
-        <canvas id="minimapCanvas"></canvas>
+        <canvas id="minimapCanvas" width="240" height="240"></canvas>
       </div>
       <div class="minimap-legend">
         <span><i class="legend-dot" style="background:#f1c40f"></i>Thành</span>
         <span><i class="legend-dot" style="background:#2ecc71"></i>Hầm</span>
         <span><i class="legend-dot" style="background:#e74c3c"></i>Quái</span>
         <span><i class="legend-dot" style="background:#8e44ad"></i>Boss</span>
-        <span><i class="legend-dot" style="background:#3498db"></i>Sông/Hồ</span>
-        <span><i class="legend-dot" style="background:#7f8c8d"></i>Núi</span>
-        <span><i class="legend-dot" style="background:#d4ac0d"></i>Ụ rơm</span>
+        <span><i class="legend-dot" style="background:#ff7979"></i>Bot</span>
+        <span><i class="legend-dot" style="background:#d4ac0d"></i>Mỏ TN</span>
       </div>
     </div>
 
@@ -500,22 +524,23 @@
 </div>
 
 <script>
-const AUTH_STORE_KEY = "ttr_v31_remembered_auth";
-const SAVE_PREFIX = "ttr_v31_save_";
+const AUTH_STORE_KEY = "ttr_v32_remembered_auth";
+const SAVE_PREFIX = "ttr_v32_save_";
 const TILE_PX = 24;
 const MAX_BUILDING_LVL = 30;
+const MAP_SIZE = 100; // Cố định hệ tọa độ 100x100 ôm trọn hình chữ S Việt Nam
 
 let currentUser = null;
 let isAdmin = false;
 let miniZoom = 1;
-let MAP_SIZE = 100;
-let CASTLE_POS = { x: 50, y: 50 };
+const CASTLE_POS = { x: 50, y: 50 }; // Miền Trung Việt Nam
 let selectedTile = { x: 50, y: 50 };
 
-// Công trình (thêm Lâu Đài Chính & Nhà Cứu Thương)
+// Công trình (bổ sung Nhà Thăng Hoa)
 const BUILDINGS = [
-  { id: "castle",   icon: "🏰", name: "Lâu Đài Chính", desc: "Tăng kích thước bản đồ và số đạo quân xuất kích.", baseCost: { wood: 140, stone: 130, iron: 90, gold: 100 } },
+  { id: "castle",   icon: "🏰", name: "Lâu Đài Chính", desc: "Mở rộng bản đồ Việt Nam & tăng số đạo quân.", baseCost: { wood: 140, stone: 130, iron: 90, gold: 100 } },
   { id: "hospital", icon: "🏥", name: "Nhà Cứu Thương", desc: "Tăng tỷ lệ cứu sống lính bị thương sau trận đấu.", baseCost: { wood: 110, stone: 100, iron: 70, gold: 80 } },
+  { id: "ascend",   icon: "✨", name: "Nhà Thăng Hoa", desc: "Thăng hoa trang bị lên bậc cao hơn, thêm kỹ năng.", baseCost: { wood: 150, stone: 140, iron: 120, gold: 160 } },
   { id: "lumber",   icon: "🪵", name: "Xưởng Gỗ", desc: "Tăng sản lượng Gỗ khai thác mỗi phút.", baseCost: { wood: 80, stone: 60, iron: 20, gold: 0 } },
   { id: "quarry",   icon: "🪨", name: "Mỏ Đá", desc: "Tăng sản lượng Đá khai thác mỗi phút.", baseCost: { wood: 70, stone: 70, iron: 30, gold: 0 } },
   { id: "mine",     icon: "⛏️", name: "Mỏ Sắt", desc: "Tăng sản lượng Sắt khai thác mỗi phút.", baseCost: { wood: 90, stone: 80, iron: 40, gold: 20 } },
@@ -523,11 +548,12 @@ const BUILDINGS = [
   { id: "barracks", icon: "⛺", name: "Trại Lính", desc: "Mở khóa binh chủng mạnh & tăng sức mạnh quân.", baseCost: { wood: 120, stone: 100, iron: 80, gold: 60 } }
 ];
 
+// Binh chủng có hệ số tốc độ di chuyển (speedWeight) ảnh hưởng thời gian hành quân
 const UNITS = [
-  { id: "swordsman", icon: "⚔️", name: "Bộ Binh", atk: 10, def: 8, reqBarracks: 1, healGold: 4, cost: { wood: 40, stone: 10, iron: 25, gold: 15 } },
-  { id: "archer",    icon: "🏹", name: "Cung Thủ", atk: 18, def: 5, reqBarracks: 1, healGold: 6, cost: { wood: 70, stone: 10, iron: 20, gold: 30 } },
-  { id: "knight",    icon: "🐎", name: "Kỵ Binh", atk: 42, def: 28, reqBarracks: 2, healGold: 15, cost: { wood: 120, stone: 40, iron: 100, gold: 80 } },
-  { id: "dragon",    icon: "🐉", name: "Rồng Chiến", atk: 160, def: 120, reqBarracks: 4, healGold: 60, cost: { wood: 400, stone: 300, iron: 350, gold: 300 } }
+  { id: "swordsman", icon: "⚔️", name: "Bộ Binh", atk: 10, def: 8, reqBarracks: 1, healGold: 4, speedWeight: 1.0, cost: { wood: 40, stone: 10, iron: 25, gold: 15 } },
+  { id: "archer",    icon: "🏹", name: "Cung Thủ", atk: 18, def: 5, reqBarracks: 1, healGold: 6, speedWeight: 0.9, cost: { wood: 70, stone: 10, iron: 20, gold: 30 } },
+  { id: "knight",    icon: "🐎", name: "Kỵ Binh", atk: 42, def: 28, reqBarracks: 2, healGold: 15, speedWeight: 0.65, cost: { wood: 120, stone: 40, iron: 100, gold: 80 } },
+  { id: "dragon",    icon: "🐉", name: "Rồng Chiến", atk: 160, def: 120, reqBarracks: 4, healGold: 60, speedWeight: 1.35, cost: { wood: 400, stone: 300, iron: 350, gold: 300 } }
 ];
 
 const SKILLS = [
@@ -536,21 +562,43 @@ const SKILLS = [
   { id: "blitz",  icon: "⚡", name: "Thần Tốc", desc: "Giảm 50% giờ hành quân", costGold: 50 }
 ];
 
-// Kho anh hùng với tuyệt kỹ riêng phù hợp với tên & chỉ số không trùng lặp
-const HERO_CATALOG = [
-  { name: "Dân Binh Rồng", avatar: "🪓", skill: "Bổ Củi Cuồng Nộ", skillDesc: "Tăng 10% Công cho Bộ Binh.", w: { atk: 1.1, def: 1.0, int: 0.7, lck: 1.0, vit: 1.2, agi: 0.9 } },
-  { name: "Cung Thủ Rừng Xanh", avatar: "🏹", skill: "Mưa Tên Xuyên Lá", skillDesc: "Tăng 15% tốc độ hành quân & sát thương tầm xa.", w: { atk: 1.2, def: 0.8, int: 1.0, lck: 1.2, vit: 0.8, agi: 1.4 } },
-  { name: "Kỵ Sĩ Bạch Kim", avatar: "🛡️", skill: "Thánh Thuẫn Bảo Hộ", skillDesc: "Giảm 20% lính bị thương sau trận.", w: { atk: 1.1, def: 1.4, int: 0.9, lck: 0.9, vit: 1.4, agi: 1.0 } },
-  { name: "Pháp Sư Băng Hỏa", avatar: "🧙", skill: "Thiên Thạch Băng Hỏa", skillDesc: "Sát thương phép theo Trí tuệ (+25% công).", w: { atk: 1.0, def: 0.8, int: 1.6, lck: 1.1, vit: 0.9, agi: 1.0 } },
-  { name: "Chiến Thần Sấm Sét", avatar: "⚡", skill: "Lôi Đình Trừng Phạt", skillDesc: "Tăng tỷ lệ chí mạng & cướp thêm Vàng theo May mắn.", w: { atk: 1.4, def: 1.1, int: 1.2, lck: 1.4, vit: 1.1, agi: 1.3 } },
-  { name: "Hắc Long Hoàng Đế", avatar: "👑", skill: "Hơi Thở Hủy Diệt", skillDesc: "Áp đảo toàn trận, tăng 30% sát thương & phòng thủ.", w: { atk: 1.6, def: 1.5, int: 1.5, lck: 1.3, vit: 1.5, agi: 1.2 } },
-  { name: "Triệu Tử Long", avatar: "🐉", skill: "Thất Tiến Thất Xuất", skillDesc: "Tăng 30% Nhanh nhẹn & xuyên giáp địch.", w: { atk: 1.4, def: 1.2, int: 1.0, lck: 1.2, vit: 1.2, agi: 1.6 } },
-  { name: "Gia Cát Lượng", avatar: "🪭", skill: "Bát Trận Đồ", skillDesc: "Tăng 20% tỷ lệ cứu thương nhờ Trí tuệ cao.", w: { atk: 0.8, def: 1.0, int: 1.8, lck: 1.3, vit: 1.0, agi: 1.1 } },
-  { name: "Băng Nữ", avatar: "❄️", skill: "Bão Tuyết Vạn Dặm", skillDesc: "Làm chậm và giảm 18% sức phản công của quái.", w: { atk: 1.1, def: 1.1, int: 1.5, lck: 1.1, vit: 1.0, agi: 1.2 } },
-  { name: "Thiết Kỵ", avatar: "🏇", skill: "Thành Đồng Vách Sắt", skillDesc: "Tăng 25% Chống chịu, giảm hao tổn binh lực.", w: { atk: 1.0, def: 1.6, int: 0.8, lck: 0.9, vit: 1.6, agi: 0.9 } }
+const RARE_MATS = [
+  { id: "dragonScale", name: "Vảy Rồng Cổ", icon: " scales", buyGold: 180 },
+  { id: "starStone",   name: "Đá Tinh Tú", icon: "💎", buyGold: 260 },
+  { id: "phoenixCore", name: "Lõi Phượng Hoàng", icon: "🔥", buyGold: 380 }
+];
+RARE_MATS[0].icon = "🛡️";
+
+const ASCEND_SKILLS = [
+  "Chém Lan (+10% Công)",
+  "Hộ Thể (+12% Thủ)",
+  "Bạo Kích (+15% ST)",
+  "Hồi Phục (+10% HP)",
+  "Thần Tốc (+15% Tốc độ)",
+  "Cướp Bóc (+20% Vàng)"
 ];
 
-// Mức di chuyển nhanh bằng Vàng
+// Trang bị độc quyền theo chủng tộc
+const RACE_EXCLUSIVES = {
+  "Nhân Loại": { slot: "weapon", name: "Thánh Kiếm Nhân Hoàng", atk: 38, def: 18, rarity: 5, race: "Nhân Loại", skill: "Uy Nghiêm (+12% Công)" },
+  "Tiên Tộc":  { slot: "ring",   name: "Nhẫn Tinh Linh Cổ", atk: 28, def: 26, rarity: 5, race: "Tiên Tộc", skill: "Sinh Mệnh (+15% Cứu thương)" },
+  "Ác Ma":     { slot: "armor",  name: "Giáp Ma Vương Huyết", atk: 32, def: 34, rarity: 5, race: "Ác Ma", skill: "Hút Máu (+15% ST)" },
+  "Bán Nhân":  { slot: "shield", name: "Khiên Thú Vương", atk: 24, def: 40, rarity: 5, race: "Bán Nhân", skill: "Cuồng Thú (+15% Thủ)" }
+};
+
+const HERO_CATALOG = [
+  { name: "Dân Binh Rồng", avatar: "🪓", skill: "Bổ Củi Cuồng Nộ", skillDesc: "Tăng 10% Công cho Bộ Binh.", w: { atk: 1.1, def: 1.0, int: 0.7, lck: 1.0, vit: 1.2, agi: 0.9 } },
+  { name: "Cung Thủ Rừng Xanh", avatar: "🏹", skill: "Mưa Tên Xuyên Lá", skillDesc: "Tăng 15% tốc độ hành quân.", w: { atk: 1.2, def: 0.8, int: 1.0, lck: 1.2, vit: 0.8, agi: 1.4 } },
+  { name: "Kỵ Sĩ Bạch Kim", avatar: "🛡️", skill: "Thánh Thuẫn Bảo Hộ", skillDesc: "Giảm 20% lính bị thương sau trận.", w: { atk: 1.1, def: 1.4, int: 0.9, lck: 0.9, vit: 1.4, agi: 1.0 } },
+  { name: "Pháp Sư Băng Hỏa", avatar: "🧙", skill: "Thiên Thạch Băng Hỏa", skillDesc: "Sát thương phép theo Trí tuệ.", w: { atk: 1.0, def: 0.8, int: 1.6, lck: 1.1, vit: 0.9, agi: 1.0 } },
+  { name: "Chiến Thần Sấm Sét", avatar: "⚡", skill: "Lôi Đình Trừng Phạt", skillDesc: "Tăng May mắn & cướp thêm Vàng.", w: { atk: 1.4, def: 1.1, int: 1.2, lck: 1.4, vit: 1.1, agi: 1.3 } },
+  { name: "Hắc Long Hoàng Đế", avatar: "👑", skill: "Hơi Thở Hủy Diệt", skillDesc: "Tăng 30% sát thương & phòng thủ.", w: { atk: 1.6, def: 1.5, int: 1.5, lck: 1.3, vit: 1.5, agi: 1.2 } },
+  { name: "Triệu Tử Long", avatar: "🐉", skill: "Thất Tiến Thất Xuất", skillDesc: "Tăng 30% Nhanh nhẹn & xuyên giáp.", w: { atk: 1.4, def: 1.2, int: 1.0, lck: 1.2, vit: 1.2, agi: 1.6 } },
+  { name: "Gia Cát Lượng", avatar: "🪭", skill: "Bát Trận Đồ", skillDesc: "Tăng 20% tỷ lệ cứu thương.", w: { atk: 0.8, def: 1.0, int: 1.8, lck: 1.3, vit: 1.0, agi: 1.1 } },
+  { name: "Băng Nữ", avatar: "❄️", skill: "Bão Tuyết Vạn Dặm", skillDesc: "Giảm 18% sức phản công của quái.", w: { atk: 1.1, def: 1.1, int: 1.5, lck: 1.1, vit: 1.0, agi: 1.2 } },
+  { name: "Thiết Kỵ", avatar: "🏇", skill: "Thành Đồng Vách Sắt", skillDesc: "Tăng 25% Chống chịu.", w: { atk: 1.0, def: 1.6, int: 0.8, lck: 0.9, vit: 1.6, agi: 0.9 } }
+];
+
 const SPEED_OPTIONS = [
   { id: "normal", label: "Bình thường (x1)", mult: 1, cost: 0 },
   { id: "fast",   label: "Nhanh (x2) - 50 Vàng", mult: 2, cost: 50 },
@@ -575,112 +623,132 @@ const LOOT_POOL = [
   { id: "r3", slot: "ring", name: "Nhẫn Chúa Tể Rồng", atk: 35, def: 25, rarity: 6 }
 ];
 
+// Hàm xác định một tọa độ (x, y) trong lưới 100x100 có nằm trong hình chữ S của Việt Nam hay không
+function isInsideVietnam(x, y) {
+  // Bắc Bộ: y 8..28
+  if (y >= 8 && y < 28) {
+    const cx = 42 - (y - 8) * 0.25;
+    const hw = 18 - Math.abs(y - 16) * 0.35;
+    return Math.abs(x - cx) <= hw;
+  }
+  // Bắc Trung Bộ: y 28..44
+  if (y >= 28 && y < 44) {
+    const cx = 37 + (y - 28) * 0.85;
+    const hw = 7.5 - Math.abs(y - 36) * 0.12;
+    return Math.abs(x - cx) <= hw;
+  }
+  // Trung Bộ (khu vực khởi đầu): y 44..62
+  if (y >= 44 && y < 62) {
+    const cx = 51 + Math.sin((y - 44) * 0.18) * 4.5;
+    const hw = 8.5 + (y - 44) * 0.12;
+    return Math.abs(x - cx) <= hw;
+  }
+  // Nam Trung Bộ & Tây Nguyên: y 62..78
+  if (y >= 62 && y < 78) {
+    const cx = 54 - (y - 62) * 0.45;
+    const hw = 12.5 - (y - 62) * 0.1;
+    return Math.abs(x - cx) <= hw;
+  }
+  // Nam Bộ & Cà Mau: y 78..92
+  if (y >= 78 && y <= 92) {
+    const cx = 46 - (y - 78) * 0.55;
+    const hw = Math.max(2.5, 13 - (y - 78) * 0.8);
+    return Math.abs(x - cx) <= hw;
+  }
+  return false;
+}
+
+// Bán kính mở khóa bản đồ từ Miền Trung (50,50) theo cấp Lâu Đài (Lv1 chỉ thấy Miền Trung, Lv30 mở toàn bộ hình chữ S)
+function getUnlockRadius(castleLv) {
+  return 11 + (Math.min(30, Math.max(1, castleLv)) - 1) * 1.45; // Lv1 ~ 11 ô, Lv30 ~ 53 ô
+}
+
+function isTileUnlocked(x, y, castleLv) {
+  return Math.hypot(x - CASTLE_POS.x, y - CASTLE_POS.y) <= getUnlockRadius(castleLv);
+}
+
+// Điều chỉnh độ khó của 5 Boss phù hợp từng mốc cấp độ Lâu Đài
+function getBossesForCastleLv(lv) {
+  const s = 1 + (lv - 1) * 0.22;
+  return [
+    { x: 48, y: 42, name: "Trùm 1: Chieftain Yêu Tinh", short: "Boss 1", power: Math.floor(240 * s), reqLv: 1, reward: { wood: Math.floor(500*s), stone: Math.floor(500*s), iron: Math.floor(400*s), gold: Math.floor(450*s), exp: Math.floor(120*s) }, dropRate: 0.8 },
+    { x: 54, y: 56, name: "Trùm 2: Sói Băng Thủ Lĩnh", short: "Boss 2", power: Math.floor(520 * s), reqLv: 5, reward: { wood: Math.floor(1000*s), stone: Math.floor(950*s), iron: Math.floor(850*s), gold: Math.floor(950*s), exp: Math.floor(260*s) }, dropRate: 0.85 },
+    { x: 41, y: 31, name: "Trùm 3: Tử Thần Hầm Mộ", short: "Boss 3", power: Math.floor(1100 * s), reqLv: 10, reward: { wood: Math.floor(2200*s), stone: Math.floor(2000*s), iron: Math.floor(1800*s), gold: Math.floor(2200*s), exp: Math.floor(520*s) }, dropRate: 0.9 },
+    { x: 47, y: 71, name: "Trùm 4: Cự Nhân Dung Nham", short: "Boss 4", power: Math.floor(2100 * s), reqLv: 20, reward: { wood: Math.floor(4600*s), stone: Math.floor(4400*s), iron: Math.floor(4200*s), gold: Math.floor(4800*s), exp: Math.floor(950*s) }, dropRate: 0.95 },
+    { x: 42, y: 15, name: "Trùm 5: Hắc Long Cổ Đại", short: "Boss 5", power: Math.floor(3800 * s), reqLv: 30, reward: { wood: Math.floor(10000*s), stone: Math.floor(10000*s), iron: Math.floor(9000*s), gold: Math.floor(14000*s), exp: Math.floor(2000*s) }, dropRate: 1.0 }
+  ];
+}
+
 let BOSSES = [];
 let WORLD = [];
 
-function getMapSizeForCastle(lv) {
-  return 60 + Math.min(30, Math.max(1, lv)) * 2; // Lv1: 62, Lv10: 80, Lv20: 100, Lv30: 120
-}
-
-function getMaxMarches(lv) {
-  if (lv >= 30) return 8;
-  if (lv >= 20) return 6;
-  if (lv >= 10) return 4;
-  if (lv >= 4)  return 2;
-  return 1;
-}
-
 function buildWorld(castleLv) {
-  MAP_SIZE = getMapSizeForCastle(castleLv);
-  const c = Math.floor(MAP_SIZE / 2);
-  CASTLE_POS = { x: c, y: c };
-
-  BOSSES = [
-    { x: Math.max(4, c - 10), y: Math.max(4, c - 10), name: "Trùm 1: Chieftain Yêu Tinh", short: "Boss 1", power: 350, reward: { wood: 500, stone: 500, iron: 400, gold: 450, exp: 120 }, dropRate: 0.8 },
-    { x: Math.min(MAP_SIZE - 5, c + 14), y: Math.max(4, c - 12), name: "Trùm 2: Sói Băng Thủ Lĩnh", short: "Boss 2", power: 900, reward: { wood: 1100, stone: 1000, iron: 900, gold: 950, exp: 260 }, dropRate: 0.85 },
-    { x: Math.max(4, c - 18), y: Math.min(MAP_SIZE - 5, c + 18), name: "Trùm 3: Tử Thần Hầm Mộ", short: "Boss 3", power: 2200, reward: { wood: 2400, stone: 2200, iron: 2000, gold: 2200, exp: 520 }, dropRate: 0.9 },
-    { x: Math.min(MAP_SIZE - 5, c + 22), y: Math.min(MAP_SIZE - 5, c + 20), name: "Trùm 4: Cự Nhân Dung Nham", short: "Boss 4", power: 5200, reward: { wood: 5000, stone: 4800, iron: 4500, gold: 4800, exp: 950 }, dropRate: 0.95 },
-    { x: Math.min(MAP_SIZE - 3, c + 27), y: Math.max(3, c - 26), name: "Trùm 5: Hắc Long Cổ Đại", short: "Boss 5", power: 12000, reward: { wood: 12000, stone: 12000, iron: 10000, gold: 15000, exp: 2000 }, dropRate: 1.0 }
-  ];
-
-  // Cập nhật tọa độ các hầm trú ẩn xung quanh thành chính
-  if (state && state.bunkers) {
-    const offsets = [
-      { dx: 0, dy: -8 }, { dx: 0, dy: 8 }, { dx: 9, dy: 0 }, { dx: -9, dy: 0 }
-    ];
-    state.bunkers.forEach((b, idx) => {
-      b.x = Math.min(MAP_SIZE - 2, Math.max(1, c + offsets[idx].dx));
-      b.y = Math.min(MAP_SIZE - 2, Math.max(1, c + offsets[idx].dy));
-    });
-  }
-
+  BOSSES = getBossesForCastleLv(castleLv);
   WORLD = new Array(MAP_SIZE * MAP_SIZE);
+
   for (let y = 0; y < MAP_SIZE; y++) {
     for (let x = 0; x < MAP_SIZE; x++) {
       const idx = y * MAP_SIZE + x;
-      let type = "grass", label = "Đồng cỏ", enemy = null;
+      const inVN = isInsideVietnam(x, y);
       const hash = ((x * 374761393 + y * 668265263) ^ (x * y)) >>> 0;
-      const dist = Math.hypot(x - c, y - c);
-      const distFactor = 1 + dist * 0.08;
+      const dist = Math.hypot(x - CASTLE_POS.x, y - CASTLE_POS.y);
+      const distFactor = 1 + dist * 0.06;
 
-      if (x === c && y === c) {
+      if (!inVN) {
+        WORLD[idx] = { x, y, type: "sea", label: "Biển Đông", enemy: null, farmRes: null, scouted: true };
+        continue;
+      }
+
+      let type = "grass", label = "Đồng cỏ", enemy = null, farmRes = null;
+      if (x === CASTLE_POS.x && y === CASTLE_POS.y) {
         type = "castle"; label = "Thành Chính";
       } else {
         const bk = state && state.bunkers ? state.bunkers.find(k => k.x === x && k.y === y) : null;
+        const bt = state && state.bots ? state.bots.find(k => k.x === x && k.y === y) : null;
         const bs = BOSSES.find(k => k.x === x && k.y === y);
+
         if (bk) {
           type = "bunker"; label = bk.name;
+        } else if (bt) {
+          type = "bot"; label = `${bt.name} (Lv.${bt.lv})`;
         } else if (bs) {
           type = "boss"; label = bs.name; enemy = bs;
-        } else if (Math.abs(Math.sin((x + y * 0.6) * 0.14)) < 0.09 && dist > 4) {
-          type = "river"; label = "Sông Lớn";
-          if (hash % 6 === 0) {
-            enemy = { name: "Thủy Quái Sông", power: Math.floor(85 * distFactor), reward: { wood: 90, stone: 80, iron: 60, gold: 100, exp: 35 }, dropRate: 0.4 };
-          }
-        } else if (hash % 39 === 0 && dist > 5) {
-          type = "lake"; label = "Hồ Nước";
-          enemy = { name: "Giao Long Hồ", power: Math.floor(140 * distFactor), reward: { wood: 130, stone: 110, iron: 95, gold: 145, exp: 50 }, dropRate: 0.45 };
-        } else if (hash % 19 === 0 && dist > 3) {
+        } else if (hash % 11 === 0) {
+          type = "resNode"; label = "Mỏ Tài Nguyên";
+          farmRes = { wood: Math.floor(85 * distFactor), stone: Math.floor(80 * distFactor), iron: Math.floor(65 * distFactor), gold: Math.floor(75 * distFactor) };
+          enemy = { name: "Quân Canh Mỏ", power: Math.floor(65 * distFactor), reward: { ...farmRes, exp: 25 }, dropRate: 0.35 };
+        } else if (hash % 9 === 0) {
           type = "mountain"; label = "Núi Đá";
-          if (hash % 3 === 0) {
-            enemy = { name: "Cự Nhân Đá", power: Math.floor(175 * distFactor), reward: { wood: 140, stone: 220, iron: 130, gold: 135, exp: 55 }, dropRate: 0.5 };
-          }
-        } else if (hash % 29 === 0 && dist > 3) {
+          enemy = { name: "Cự Nhân Đá", power: Math.floor(135 * distFactor), reward: { wood: 90, stone: 190, iron: 110, gold: 120, exp: 48 }, dropRate: 0.45 };
+        } else if (hash % 13 === 0) {
           type = "cave"; label = "Hầm Quái";
-          enemy = { name: "Ác Quỷ Hang Sâu", power: Math.floor(210 * distFactor), reward: { wood: 150, stone: 150, iron: 190, gold: 210, exp: 70 }, dropRate: 0.55 };
-        } else if (hash % 23 === 0 && dist > 2) {
+          enemy = { name: "Ác Quỷ Hang Sâu", power: Math.floor(175 * distFactor), reward: { wood: 110, stone: 110, iron: 160, gold: 190, exp: 60 }, dropRate: 0.52 };
+        } else if (hash % 10 === 0) {
           type = "straw"; label = "Ụ Rơm";
-          enemy = { name: "Bù Nhìn Ma", power: Math.floor(70 * distFactor), reward: { wood: 110, stone: 60, iron: 45, gold: 85, exp: 30 }, dropRate: 0.35 };
-        } else if (hash % 13 === 0 && dist > 2) {
+          enemy = { name: "Bù Nhìn Ma", power: Math.floor(55 * distFactor), reward: { wood: 95, stone: 50, iron: 40, gold: 75, exp: 25 }, dropRate: 0.3 };
+        } else if (hash % 7 === 0) {
           type = "forest"; label = "Rừng Rậm";
-          if (hash % 4 === 0) {
-            enemy = { name: "Sói Rừng Sâu", power: Math.floor(105 * distFactor), reward: { wood: 160, stone: 70, iron: 50, gold: 95, exp: 38 }, dropRate: 0.4 };
-          }
-        } else if (hash % 53 === 0 && dist > 3) {
+          enemy = { name: "Sói Rừng Sâu", power: Math.floor(90 * distFactor), reward: { wood: 150, stone: 60, iron: 45, gold: 90, exp: 35 }, dropRate: 0.38 };
+        } else if (hash % 16 === 0) {
+          type = "river"; label = "Sông Lớn";
+          enemy = { name: "Thủy Quái Sông", power: Math.floor(80 * distFactor), reward: { wood: 85, stone: 75, iron: 55, gold: 95, exp: 32 }, dropRate: 0.38 };
+        } else if (hash % 12 === 0) {
           const lvl = 1 + (hash % 3);
-          type = "enemy"; label = `Trại Quái Cấp ${lvl}`;
+          type = "enemy"; label = `Trại Quái Lv.${lvl}`;
           enemy = {
             name: label,
-            power: Math.floor((lvl === 1 ? 75 : lvl === 2 ? 190 : 420) * distFactor),
-            reward: { wood: 110 * lvl, stone: 100 * lvl, iron: 80 * lvl, gold: 95 * lvl, exp: 35 * lvl },
-            dropRate: 0.45
+            power: Math.floor((lvl === 1 ? 65 : lvl === 2 ? 150 : 320) * distFactor),
+            reward: { wood: 100 * lvl, stone: 95 * lvl, iron: 75 * lvl, gold: 90 * lvl, exp: 32 * lvl },
+            dropRate: 0.42
           };
         }
       }
-      WORLD[idx] = { x, y, type, label, enemy, scouted: false };
+      WORLD[idx] = { x, y, type, label, enemy, farmRes, scouted: false };
     }
   }
 
   const wc = document.getElementById("worldCanvas");
-  if (wc) {
-    wc.width = MAP_SIZE * TILE_PX;
-    wc.height = MAP_SIZE * TILE_PX;
-  }
-  const mc = document.getElementById("minimapCanvas");
-  if (mc) {
-    mc.width = MAP_SIZE;
-    mc.height = MAP_SIZE;
-  }
+  if (wc) { wc.width = MAP_SIZE * TILE_PX; wc.height = MAP_SIZE * TILE_PX; }
 }
 
 function getTile(x, y) {
@@ -703,12 +771,8 @@ function createHero(stars, nameOverride, avatarOverride) {
     avatar: avatarOverride || tpl.avatar,
     skill: tpl.skill,
     skillDesc: tpl.skillDesc,
-    stars,
-    lvl: 1,
-    exp: 0,
-    expNext: 100,
-    hp: 100 + stars * 25,
-    maxHp: 100 + stars * 25,
+    stars, lvl: 1, exp: 0, expNext: 100,
+    hp: 100 + stars * 25, maxHp: 100 + stars * 25,
     atk: Math.round(base * tpl.w.atk) + randBetween(-2, 5),
     def: Math.round(base * tpl.w.def) + randBetween(-2, 5),
     int: Math.round(base * tpl.w.int) + randBetween(-2, 5),
@@ -726,34 +790,44 @@ function getDefaultState(username) {
     lastTick: Date.now(),
     res: adminFlag
       ? { wood: 9999999, stone: 9999999, iron: 9999999, gold: 9999999 }
-      : { wood: 500, stone: 500, iron: 350, gold: 800 },
+      : { wood: 600, stone: 600, iron: 450, gold: 1000 },
+    rareMats: adminFlag
+      ? { dragonScale: 50, starStone: 50, phoenixCore: 50 }
+      : { dragonScale: 2, starStone: 1, phoenixCore: 0 },
     buildings: {
       castle: adminFlag ? 4 : 1,
-      hospital: 1,
+      hospital: 1, ascend: 1,
       lumber: 1, quarry: 1, mine: 1, market: 1,
       barracks: adminFlag ? 4 : 1
     },
     army: adminFlag
       ? { swordsman: 100, archer: 60, knight: 40, dragon: 15 }
-      : { swordsman: 10, archer: 5, knight: 0, dragon: 0 },
+      : { swordsman: 12, archer: 6, knight: 0, dragon: 0 },
     wounded: { swordsman: 0, archer: 0, knight: 0, dragon: 0 },
     bunkers: [
-      { id: "b1", name: "Hầm Bắc", x: 50, y: 42, army: { swordsman: 0, archer: 0, knight: 0, dragon: 0 } },
-      { id: "b2", name: "Hầm Nam", x: 50, y: 58, army: { swordsman: 0, archer: 0, knight: 0, dragon: 0 } },
-      { id: "b3", name: "Hầm Đông", x: 59, y: 50, army: { swordsman: 0, archer: 0, knight: 0, dragon: 0 } },
-      { id: "b4", name: "Hầm Tây", x: 41, y: 50, army: { swordsman: 0, archer: 0, knight: 0, dragon: 0 } }
+      { id: "b1", name: "Hầm Bắc", x: 50, y: 45, army: { swordsman: 0, archer: 0, knight: 0, dragon: 0 } },
+      { id: "b2", name: "Hầm Nam", x: 50, y: 55, army: { swordsman: 0, archer: 0, knight: 0, dragon: 0 } },
+      { id: "b3", name: "Hầm Đông", x: 55, y: 50, army: { swordsman: 0, archer: 0, knight: 0, dragon: 0 } },
+      { id: "b4", name: "Hầm Tây", x: 45, y: 50, army: { swordsman: 0, archer: 0, knight: 0, dragon: 0 } }
+    ],
+    bots: [
+      { id: "bot1", name: "Lão Đại Bắc Bộ", x: 41, y: 18, lv: 5, power: 420 },
+      { id: "bot2", name: "Sát Thủ Nghệ Tĩnh", x: 42, y: 36, lv: 3, power: 260 },
+      { id: "bot3", name: "Kiếm Khách Đà Nẵng", x: 53, y: 49, lv: 4, power: 340 },
+      { id: "bot4", name: "Đại Gia Tây Nguyên", x: 51, y: 66, lv: 6, power: 580 },
+      { id: "bot5", name: "Chúa Tể Sài Gòn", x: 45, y: 81, lv: 7, power: 720 }
     ],
     heroes: [starterHero],
     activeHeroUid: starterHero.uid,
     equipped: { weapon: null, armor: null, shield: null, ring: null },
     inventory: [
-      { uid: "i_start_1", slot: "weapon", name: "Kiếm Thép Cổ", atk: 10, def: 0, rarity: 1 },
-      { uid: "i_start_2", slot: "armor", name: "Giáp Da Thợ Săn", atk: 0, def: 10, rarity: 1 }
+      { uid: "i_start_1", slot: "weapon", name: "Kiếm Thép Cổ", atk: 10, def: 0, rarity: 1, tier: 0 },
+      { uid: "i_start_2", slot: "armor", name: "Giáp Da Thợ Săn", atk: 0, def: 10, rarity: 1, tier: 0 }
     ],
     activeBuffs: { rage: false, shield: false, blitz: false },
     queue: null,
     marches: [],
-    logs: [`<span class='log-time'>[Khởi đầu]</span> Chào mừng <b>${username}</b> đến với Truyền Thuyết Rồng v3.1!`]
+    logs: [`<span class='log-time'>[Khởi đầu]</span> Chào mừng <b>${username}</b> đến với Truyền Thuyết Rồng v3.2!`]
   };
 }
 
@@ -761,6 +835,21 @@ let state = null;
 
 function sumArmyObj(a) {
   return (a.swordsman || 0) + (a.archer || 0) + (a.knight || 0) + (a.dragon || 0);
+}
+
+// Đạo quân đang hoạt động = số đạo đang hành quân + số hầm đang có lính trú ẩn
+function getActiveMarchCount() {
+  if (!state) return 0;
+  const bunkerOccupied = state.bunkers.filter(b => sumArmyObj(b.army) > 0).length;
+  return state.marches.length + bunkerOccupied;
+}
+
+function getMaxMarches(lv) {
+  if (lv >= 30) return 8;
+  if (lv >= 20) return 6;
+  if (lv >= 10) return 4;
+  if (lv >= 4)  return 2;
+  return 1;
 }
 
 function getActiveHero() {
@@ -790,6 +879,30 @@ function getArmyPower(armyObj) {
   let total = Math.floor(p + getHeroPower());
   if (state.activeBuffs.rage) total = Math.floor(total * 1.3);
   return total;
+}
+
+// Tính thời gian di chuyển theo khoảng cách, số lượng lính, binh chủng, cấp Lâu Đài (giới hạn tối đa 10 phút = 600s)
+function calcTravelSec(origin, targetX, targetY, armyObj, speedMult) {
+  const dist = Math.hypot(targetX - origin.x, targetY - origin.y);
+  let totalTroops = 0;
+  let weightSum = 0;
+  if (armyObj) {
+    UNITS.forEach(u => {
+      const q = armyObj[u.id] || 0;
+      totalTroops += q;
+      weightSum += q * u.speedWeight;
+    });
+  }
+  const avgWeight = totalTroops > 0 ? (weightSum / totalTroops) : 0.7;
+  const troopPenalty = 1 + Math.min(1.5, totalTroops * 0.008);
+  const castlePenalty = 1 + (state.buildings.castle - 1) * 0.025;
+  const hero = getActiveHero();
+  const agiBonus = hero ? (1 + (hero.agi || 0) * 0.007) : 1;
+
+  let rawSec = dist * 3.2 * avgWeight * troopPenalty * castlePenalty / agiBonus;
+  rawSec = Math.min(600, Math.max(3, rawSec)); // Tối đa 10 phút (600 giây)
+  if (state.activeBuffs.blitz) rawSec *= 0.5;
+  return Math.max(0.5, rawSec / speedMult);
 }
 
 // Khởi động
@@ -851,26 +964,27 @@ function doLogin() {
   isAdmin = user.toLowerCase() === "admin";
   state = loadGame(user);
 
-  // Đảm bảo tương thích dữ liệu cũ
+  // Tương thích dữ liệu cũ
+  if (!state.rareMats) state.rareMats = { dragonScale: 2, starStone: 1, phoenixCore: 0 };
+  if (!state.buildings.ascend) state.buildings.ascend = 1;
   if (!state.buildings.castle) state.buildings.castle = 1;
   if (!state.buildings.hospital) state.buildings.hospital = 1;
   if (!state.wounded) state.wounded = { swordsman: 0, archer: 0, knight: 0, dragon: 0 };
   if (!state.marches) state.marches = [];
-  if (!state.bunkers || !state.bunkers.length) {
-    state.bunkers = getDefaultState(user).bunkers;
-  }
+  if (!state.bots) state.bots = getDefaultState(user).bots;
+  if (!state.bunkers) state.bunkers = getDefaultState(user).bunkers;
 
   buildWorld(state.buildings.castle);
 
   if (isAdmin) {
     state.res = { wood: 9999999, stone: 9999999, iron: 9999999, gold: 9999999 };
+    state.rareMats = { dragonScale: 50, starStone: 50, phoenixCore: 50 };
     document.getElementById("adminInstantBtn").classList.remove("hidden");
   } else {
     document.getElementById("adminInstantBtn").classList.add("hidden");
   }
   document.getElementById("userBadge").textContent = "Tài khoản: " + currentUser + (isAdmin ? " (Admin)" : "");
   document.getElementById("authOverlay").classList.add("hidden");
-  selectedTile = { x: CASTLE_POS.x, y: CASTLE_POS.y };
   selectMapTile(CASTLE_POS.x, CASTLE_POS.y);
   render();
   centerMapOn(CASTLE_POS.x, CASTLE_POS.y);
@@ -907,7 +1021,8 @@ function adminInstantComplete() {
   }
   if (!did) {
     state.res = { wood: 9999999, stone: 9999999, iron: 9999999, gold: 9999999 };
-    addLog("<span class='log-loot'>[ADMIN]</span> Đã nạp đầy tài nguyên!");
+    state.rareMats = { dragonScale: 50, starStone: 50, phoenixCore: 50 };
+    addLog("<span class='log-loot'>[ADMIN]</span> Đã nạp đầy tài nguyên &amp; vật phẩm hiếm!");
   }
   tick();
 }
@@ -1010,16 +1125,16 @@ function healUnit(id) {
   if (qty <= 0) return;
   const u = UNITS.find(x => x.id === id);
   const costGold = qty * u.healGold;
-  if (state.res.gold < costGold) return alert(`Cần ${costGold} Vàng để chữa trị ${qty} ${u.name}!`);
+  if (state.res.gold < costGold) return alert(`Cần ${costGold} Vàng!`);
   pay({ wood: 0, stone: 0, iron: 0, gold: costGold });
   state.army[id] = (state.army[id] || 0) + qty;
   state.wounded[id] = 0;
-  addLog(`<span class="log-win">🏥 Chữa trị thành công ${qty} ${u.name} (-${costGold} Vàng).</span>`);
+  addLog(`<span class="log-win">🏥 Chữa trị thành công ${qty} ${u.name}.</span>`);
   saveGame(); render();
 }
 
 function summonHero() {
-  if (!canAfford({ wood: 0, stone: 0, iron: 0, gold: 100 })) return alert("Cần 100 Vàng để chiêu mộ tướng!");
+  if (!canAfford({ wood: 0, stone: 0, iron: 0, gold: 100 })) return alert("Cần 100 Vàng!");
   pay({ wood: 0, stone: 0, iron: 0, gold: 100 });
   const r = Math.random();
   let stars = 1;
@@ -1031,7 +1146,7 @@ function summonHero() {
 
   const h = createHero(stars);
   state.heroes.unshift(h);
-  addLog(`<span class="log-loot">★ Chiêu mộ: ${h.avatar} <b>${h.name}</b> (${stars}⭐) — Tuyệt kỹ: ${h.skill}!</span>`);
+  addLog(`<span class="log-loot">★ Chiêu mộ: ${h.avatar} <b>${h.name}</b> (${stars}⭐) — ${h.skill}!</span>`);
   saveGame(); render();
 }
 
@@ -1040,18 +1155,16 @@ function deleteHero(uid) {
   const idx = state.heroes.findIndex(x => x.uid === uid);
   if (idx < 0) return;
   const h = state.heroes[idx];
-  if (!confirm(`Xóa anh hùng ${h.name} (${h.stars}⭐)? (Hoàn trả 40 Vàng)`)) return;
+  if (!confirm(`Xóa anh hùng ${h.name} (${h.stars}⭐)? (Hoàn 40 Vàng)`)) return;
   state.heroes.splice(idx, 1);
   if (state.activeHeroUid === uid) state.activeHeroUid = state.heroes[0].uid;
   state.res.gold += 40;
-  addLog(`Đã xóa anh hùng <b>${h.name}</b> (+40 Vàng).`);
+  addLog(`Đã xóa <b>${h.name}</b> (+40 Vàng).`);
   saveGame(); render();
 }
 
 function selectActiveHero(uid) {
   state.activeHeroUid = uid;
-  const h = getActiveHero();
-  addLog(`Đã chọn tướng xuất trận: <b>${h.name} (${h.stars}⭐)</b>.`);
   render();
 }
 
@@ -1059,6 +1172,9 @@ function equipItem(uid) {
   const idx = state.inventory.findIndex(x => x.uid === uid);
   if (idx < 0) return;
   const item = state.inventory[idx];
+  if (item.race && item.race !== state.race) {
+    return alert(`Trang bị này độc quyền cho chủng tộc ${item.race}!`);
+  }
   const old = state.equipped[item.slot];
   if (old) state.inventory.push(old);
   state.equipped[item.slot] = item;
@@ -1067,12 +1183,85 @@ function equipItem(uid) {
   saveGame(); render();
 }
 
+function sellItem(uid) {
+  const idx = state.inventory.findIndex(x => x.uid === uid);
+  if (idx < 0) return;
+  const it = state.inventory[idx];
+  const goldVal = (it.rarity || 1) * 55 + (it.tier || 0) * 40;
+  state.inventory.splice(idx, 1);
+  state.res.gold += goldVal;
+  addLog(`<span class="log-loot">💰 Bán <b>${it.name}</b> (+${goldVal} Vàng).</span>`);
+  saveGame(); render();
+}
+
+function buyRaceExclusive() {
+  const cost = 600;
+  if (state.res.gold < cost) return alert(`Cần ${cost} Vàng để mua trang bị độc quyền chủng tộc ${state.race}!`);
+  pay({ wood: 0, stone: 0, iron: 0, gold: cost });
+  const tpl = RACE_EXCLUSIVES[state.race];
+  const item = { ...tpl, uid: "rx_" + Date.now() + "_" + Math.floor(Math.random() * 999), tier: 0 };
+  state.inventory.unshift(item);
+  addLog(`<span class="log-loot">👑 Mua trang bị độc quyền: <b>${item.name}</b> (${state.race})!</span>`);
+  saveGame(); render();
+}
+
 function unequipSlot(slot) {
   const item = state.equipped[slot];
   if (!item) return;
   state.inventory.unshift(item);
   state.equipped[slot] = null;
-  addLog(`Đã tháo <b>${item.name}</b>.`);
+  saveGame(); render();
+}
+
+// Mua vật phẩm hiếm bằng vàng
+function buyRareMat(matId) {
+  const m = RARE_MATS.find(x => x.id === matId);
+  if (!m) return;
+  if (state.res.gold < m.buyGold) return alert(`Cần ${m.buyGold} Vàng để mua ${m.name}!`);
+  pay({ wood: 0, stone: 0, iron: 0, gold: m.buyGold });
+  state.rareMats[matId] = (state.rareMats[matId] || 0) + 1;
+  addLog(`<span class="log-loot">🛒 Mua +1 <b>${m.name}</b> (-${m.buyGold} Vàng).</span>`);
+  saveGame(); render();
+}
+
+// Thăng hoa trang bị: tỷ lệ giảm theo bậc, thành công tăng chỉ số + thêm kỹ năng
+function ascendItem(slot) {
+  const it = state.equipped[slot];
+  if (!it) return alert("Hãy mặc trang bị vào ô này trước khi thăng hoa!");
+  const tier = it.tier || 0;
+  if (tier >= 6) return alert("Trang bị đã đạt bậc thăng hoa tối đa (+6)!");
+
+  const reqGold = 120 * (tier + 1);
+  const reqScale = 1 + Math.floor(tier / 2);
+  const reqStar = tier >= 2 ? 1 : 0;
+  const reqCore = tier >= 4 ? 1 : 0;
+
+  if (!isAdmin) {
+    if (state.res.gold < reqGold || state.rareMats.dragonScale < reqScale || state.rareMats.starStone < reqStar || state.rareMats.phoenixCore < reqCore) {
+      return alert(`Thiếu nguyên liệu! Cần: ${reqGold}V, ${reqScale} Vảy Rồng, ${reqStar} Đá Tinh Tú, ${reqCore} Lõi Phượng Hoàng.`);
+    }
+    state.res.gold -= reqGold;
+    state.rareMats.dragonScale -= reqScale;
+    state.rareMats.starStone -= reqStar;
+    state.rareMats.phoenixCore -= reqCore;
+  }
+
+  // Tỷ lệ giảm theo bậc của trang bị + hỗ trợ từ cấp Nhà Thăng Hoa
+  const baseRate = Math.max(15, 85 - tier * 13);
+  const houseBonus = Math.min(20, (state.buildings.ascend - 1) * 2);
+  const successRate = Math.min(95, baseRate + houseBonus);
+
+  if (Math.random() * 100 <= successRate) {
+    it.tier = tier + 1;
+    it.atk += 5 + it.rarity * 2;
+    it.def += 4 + it.rarity * 2;
+    if (!it.skill && it.tier >= 1) {
+      it.skill = ASCEND_SKILLS[Math.floor(Math.random() * ASCEND_SKILLS.length)];
+    }
+    addLog(`<span class="log-win">✨ Thăng hoa THÀNH CÔNG <b>${it.name} (+${it.tier})</b>! (${successRate}%)</span>`);
+  } else {
+    addLog(`<span class="log-lose">💥 Thăng hoa thất bại <b>${it.name}</b> (Tỷ lệ ${successRate}%).</span>`);
+  }
   saveGame(); render();
 }
 
@@ -1082,24 +1271,13 @@ function activateSkill(skillId) {
   if (state.res.gold < sk.costGold) return alert(`Cần ${sk.costGold} Vàng!`);
   pay({ wood: 0, stone: 0, iron: 0, gold: sk.costGold });
   state.activeBuffs[skillId] = true;
-  addLog(`<span class="log-loot">Kích hoạt: <b>${sk.name}</b>!</span>`);
   render();
 }
 
-// Tính thời gian di chuyển theo khoảng cách, nhanh nhẹn của tướng và tốc độ mua bằng vàng
 function getOriginObj(originVal) {
   if (originVal === "castle") return { x: CASTLE_POS.x, y: CASTLE_POS.y, name: "Thành Chính", type: "castle" };
   const b = state.bunkers.find(k => k.id === originVal);
   return { x: b.x, y: b.y, name: b.name, type: "bunker", bunker: b };
-}
-
-function calcTravelSec(origin, targetX, targetY, speedMult) {
-  const dist = Math.hypot(targetX - origin.x, targetY - origin.y);
-  const hero = getActiveHero();
-  const agiFactor = hero ? (1 + (hero.agi || 0) * 0.008) : 1;
-  let sec = Math.max(2, dist * 1.15) / agiFactor;
-  if (state.activeBuffs.blitz) sec *= 0.5;
-  return Math.max(0.5, sec / speedMult);
 }
 
 function selectMapTile(x, y) {
@@ -1107,49 +1285,57 @@ function selectMapTile(x, y) {
   if (!t) return;
   selectedTile = { x, y };
   const box = document.getElementById("selectedTileInfo");
+  const unlocked = isTileUnlocked(x, y, state.buildings.castle);
   const maxM = getMaxMarches(state.buildings.castle);
+  const activeM = getActiveMarchCount();
 
   const originOpts = [
     `<option value="castle">🏰 Thành Chính (${sumArmyObj(state.army)} lính)</option>`,
     ...state.bunkers.map(b => `<option value="${b.id}">🛡️ ${b.name} (${sumArmyObj(b.army)} lính)</option>`)
   ].join("");
-
   const speedOpts = SPEED_OPTIONS.map(s => `<option value="${s.id}">${s.label}</option>`).join("");
 
   let html = `<div class="card-title">📌 ${t.label}</div>`;
-  if (t.enemy) {
+  if (!unlocked) {
+    html += `<div class="card-desc">Khu vực chưa mở khóa. Nâng Lâu Đài Chính để mở rộng bản đồ Việt Nam!</div>`;
+  } else if (t.type === "sea") {
+    html += `<div class="card-desc">Vùng biển Biển Đông.</div>`;
+  } else if (t.enemy) {
     const e = t.enemy;
     if (t.scouted || isAdmin) {
-      html += `<div class="card-desc">⚔️ Lực chiến địch: <b>${e.power}</b><br>🎁 Tỉ lệ rớt đồ: ${Math.round(e.dropRate * 100)}%</div>
+      html += `<div class="card-desc">⚔️ Lực chiến: <b>${e.power}</b><br>🎁 Rớt đồ: ${Math.round(e.dropRate * 100)}%</div>
                <div class="cost-line">🌲${e.reward.wood} 🪨${e.reward.stone} ⛏️${e.reward.iron} 💰${e.reward.gold}</div>`;
     } else {
-      html += `<div class="card-desc">Có quái vật trú ẩn. Hãy trinh thám để biết lực chiến!</div>`;
+      html += `<div class="card-desc">Có địch trú ẩn. Hãy trinh thám để biết lực chiến!</div>`;
     }
   } else if (t.type === "bunker") {
     const b = state.bunkers.find(k => k.x === x && k.y === y);
     html += `<div class="card-desc">Lính đang trú ẩn: <b>${b ? sumArmyObj(b.army) : 0}</b></div>`;
+  } else if (t.type === "bot") {
+    const bt = state.bots.find(k => k.x === x && k.y === y);
+    html += `<div class="card-desc">🤖 Lực chiến Bot: <b>${bt ? bt.power : 300}</b></div>`;
   }
 
-  if (t.type !== "castle") {
+  if (unlocked && t.type !== "castle" && t.type !== "sea") {
     html += `
       <label>Xuất phát từ</label>
       <select id="marchOrigin">${originOpts}</select>
       <label>Tốc độ di chuyển</label>
       <select id="marchSpeed">${speedOpts}</select>
       <div class="btn-row" style="margin-top:4px;">
-        <button class="action btn-info" style="flex:1;" ${state.marches.length >= maxM ? "disabled" : ""} onclick="startScout(${x},${y})">🔭 Trinh thám</button>
+        <button class="action btn-info" style="flex:1;" ${activeM >= maxM ? "disabled" : ""} onclick="startScout(${x},${y})">🔭 Trinh thám</button>
         ${t.type === "bunker"
-          ? `<button class="action" style="flex:1;" ${state.marches.length >= maxM ? "disabled" : ""} onclick="startSendToBunker(${x},${y})">🛡️ Gửi lính</button>`
-          : (t.enemy ? `<button class="action btn-warn" style="flex:1;" ${state.marches.length >= maxM ? "disabled" : ""} onclick="startMarch(${x},${y})">⚔️ Tấn công</button>` : "")
+          ? `<button class="action" style="flex:1;" ${activeM >= maxM ? "disabled" : ""} onclick="startSendToBunker(${x},${y})">🛡️ Gửi lính</button>`
+          : ((t.enemy || t.type === "bot") ? `<button class="action btn-warn" style="flex:1;" ${activeM >= maxM ? "disabled" : ""} onclick="startMarch(${x},${y})">⚔️ Tấn công</button>` : "")
         }
       </div>
     `;
   }
 
   html += `<button class="action" style="background:#6e5f4b;" onclick="centerMapOn(CASTLE_POS.x, CASTLE_POS.y)">🏰 Về Thành Chính</button>`;
-  html += `<div style="font-size:11px; color:var(--muted); border-top:1px dashed var(--border); padding-top:5px;">
+  html += `<div style="font-size:11px; color:var(--muted); border-top:1px dashed var(--border); padding-top:4px;">
     <b>Đi nhanh đến Boss:</b>
-    <div class="btn-row" style="margin-top:4px;">${BOSSES.map(b => `<button class="action" style="padding:3px 6px; font-size:10.5px; background:#8e44ad;" onclick="jumpToBoss(${b.x},${b.y})">${b.short}</button>`).join("")}</div>
+    <div class="btn-row" style="margin-top:3px;">${BOSSES.map(b => `<button class="action" style="padding:2px 5px; font-size:10px; background:#8e44ad;" onclick="jumpToBoss(${b.x},${b.y})">${b.short}</button>`).join("")}</div>
   </div>`;
   box.innerHTML = html;
   drawWorldCanvas();
@@ -1161,49 +1347,38 @@ function getSelectedSpeed() {
 }
 
 function startScout(x, y) {
-  const maxM = getMaxMarches(state.buildings.castle);
-  if (state.marches.length >= maxM) return alert(`Tối đa ${maxM} đạo quân cùng lúc!`);
+  if (getActiveMarchCount() >= getMaxMarches(state.buildings.castle)) return alert("Đã đạt giới hạn đạo quân!");
   const sp = getSelectedSpeed();
-  if (state.res.gold < sp.cost) return alert(`Cần ${sp.cost} Vàng cho tốc độ này!`);
+  if (state.res.gold < sp.cost) return alert(`Cần ${sp.cost} Vàng!`);
   pay({ wood: 0, stone: 0, iron: 0, gold: sp.cost });
 
-  const originVal = document.getElementById("marchOrigin")?.value || "castle";
-  const origin = getOriginObj(originVal);
-  const sec = calcTravelSec(origin, x, y, sp.mult);
-
+  const origin = getOriginObj(document.getElementById("marchOrigin")?.value || "castle");
+  const sec = calcTravelSec(origin, x, y, null, sp.mult);
   state.marches.push({
     id: "m_" + Date.now() + "_" + Math.random(),
-    type: "scout",
-    fromX: origin.x, fromY: origin.y, fromName: origin.name,
-    destX: x, destY: y,
+    type: "scout", fromX: origin.x, fromY: origin.y, destX: x, destY: y,
     label: `Trinh thám (${x},${y})`,
     startTime: Date.now(), endTime: Date.now() + sec * 1000, totalSec: sec
   });
-  addLog(`<span class="log-scout">🔭 Xuất kích trinh thám từ ${origin.name} → (${x},${y}) (${sec.toFixed(1)}s).</span>`);
+  addLog(`<span class="log-scout">🔭 Trinh thám → (${x},${y}) (${sec.toFixed(1)}s).</span>`);
   render();
 }
 
 function startSendToBunker(x, y) {
-  const maxM = getMaxMarches(state.buildings.castle);
-  if (state.marches.length >= maxM) return alert(`Tối đa ${maxM} đạo quân cùng lúc!`);
+  if (getActiveMarchCount() >= getMaxMarches(state.buildings.castle)) return alert("Đã đạt giới hạn đạo quân!");
   const b = state.bunkers.find(k => k.x === x && k.y === y);
-  if (!b) return;
-  const totalCastle = sumArmyObj(state.army);
-  if (totalCastle <= 0) return alert("Thành Chính không còn lính để gửi!");
+  if (!b || sumArmyObj(state.army) <= 0) return alert("Thành Chính không còn lính!");
   const sp = getSelectedSpeed();
-  if (state.res.gold < sp.cost) return alert(`Cần ${sp.cost} Vàng cho tốc độ này!`);
+  if (state.res.gold < sp.cost) return alert(`Cần ${sp.cost} Vàng!`);
   pay({ wood: 0, stone: 0, iron: 0, gold: sp.cost });
 
-  // Gửi một nửa số lính hiện có ở Thành Chính vào hầm
   const sent = { swordsman: Math.ceil(state.army.swordsman / 2), archer: Math.ceil(state.army.archer / 2), knight: Math.ceil(state.army.knight / 2), dragon: Math.ceil(state.army.dragon / 2) };
   UNITS.forEach(u => state.army[u.id] -= sent[u.id]);
-
-  const sec = calcTravelSec({ x: CASTLE_POS.x, y: CASTLE_POS.y }, x, y, sp.mult);
+  const sec = calcTravelSec(CASTLE_POS, x, y, sent, sp.mult);
   state.marches.push({
     id: "m_" + Date.now() + "_" + Math.random(),
     type: "toBunker", bunkerId: b.id, army: sent,
-    fromX: CASTLE_POS.x, fromY: CASTLE_POS.y, fromName: "Thành Chính",
-    destX: x, destY: y,
+    fromX: CASTLE_POS.x, fromY: CASTLE_POS.y, destX: x, destY: y,
     label: `Gửi quân tới ${b.name}`,
     startTime: Date.now(), endTime: Date.now() + sec * 1000, totalSec: sec
   });
@@ -1212,37 +1387,31 @@ function startSendToBunker(x, y) {
 }
 
 function recallBunker(bunkerId) {
-  const maxM = getMaxMarches(state.buildings.castle);
-  if (state.marches.length >= maxM) return alert(`Tối đa ${maxM} đạo quân cùng lúc!`);
   const b = state.bunkers.find(k => k.id === bunkerId);
   if (!b || sumArmyObj(b.army) <= 0) return;
-
   const recalled = { ...b.army };
   b.army = { swordsman: 0, archer: 0, knight: 0, dragon: 0 };
-  const sec = calcTravelSec(b, CASTLE_POS.x, CASTLE_POS.y, 2);
-
+  const sec = calcTravelSec(b, CASTLE_POS.x, CASTLE_POS.y, recalled, 2);
   state.marches.push({
     id: "m_" + Date.now() + "_" + Math.random(),
     type: "recall", bunkerId: b.id, army: recalled,
-    fromX: b.x, fromY: b.y, fromName: b.name,
-    destX: CASTLE_POS.x, destY: CASTLE_POS.y,
+    fromX: b.x, fromY: b.y, destX: CASTLE_POS.x, destY: CASTLE_POS.y,
     label: `Thu hồi quân từ ${b.name}`,
     startTime: Date.now(), endTime: Date.now() + sec * 1000, totalSec: sec
   });
-  addLog(`Đang thu hồi ${sumArmyObj(recalled)} lính từ <b>${b.name}</b> về Thành Chính.`);
+  addLog(`Đang thu hồi ${sumArmyObj(recalled)} lính từ <b>${b.name}</b>.`);
   render();
 }
 
 function startMarch(x, y) {
-  const maxM = getMaxMarches(state.buildings.castle);
-  if (state.marches.length >= maxM) return alert(`Tối đa ${maxM} đạo quân cùng lúc!`);
+  if (getActiveMarchCount() >= getMaxMarches(state.buildings.castle)) return alert("Đã đạt giới hạn đạo quân!");
   const h = getActiveHero();
-  if (!h || h.hp <= 15) return alert("Tướng đang kiệt sức, hãy hồi phục Sinh Lực!");
+  if (!h || h.hp <= 15) return alert("Tướng đang kiệt sức!");
   const t = getTile(x, y);
-  if (!t || !t.enemy) return;
+  if (!t || (!t.enemy && t.type !== "bot")) return;
 
   const sp = getSelectedSpeed();
-  if (state.res.gold < sp.cost) return alert(`Cần ${sp.cost} Vàng cho tốc độ này!`);
+  if (state.res.gold < sp.cost) return alert(`Cần ${sp.cost} Vàng!`);
   pay({ wood: 0, stone: 0, iron: 0, gold: sp.cost });
 
   const originVal = document.getElementById("marchOrigin")?.value || "castle";
@@ -1250,18 +1419,21 @@ function startMarch(x, y) {
   const srcArmy = origin.type === "castle" ? state.army : origin.bunker.army;
   if (sumArmyObj(srcArmy) <= 0) return alert(`${origin.name} không có lính!`);
 
-  const sec = calcTravelSec(origin, x, y, sp.mult);
+  const targetObj = t.type === "bot"
+    ? { name: t.label, power: (state.bots.find(k => k.x === x && k.y === y)?.power || 300), reward: { wood: 300, stone: 300, iron: 250, gold: 450, exp: 120 }, dropRate: 0.65 }
+    : t.enemy;
+
+  const sec = calcTravelSec(origin, x, y, srcArmy, sp.mult);
   state.activeBuffs.blitz = false;
 
   state.marches.push({
     id: "m_" + Date.now() + "_" + Math.random(),
-    type: "attack", target: t.enemy, originVal,
-    fromX: origin.x, fromY: origin.y, fromName: origin.name,
-    destX: x, destY: y,
-    label: `Đánh ${t.enemy.name} từ ${origin.name}`,
+    type: "attack", target: targetObj, originVal,
+    fromX: origin.x, fromY: origin.y, destX: x, destY: y,
+    label: `Đánh ${targetObj.name}`,
     startTime: Date.now(), endTime: Date.now() + sec * 1000, totalSec: sec
   });
-  addLog(`⚔️ Xuất quân từ <b>${origin.name}</b> đánh <b>${t.enemy.name}</b> (${sec.toFixed(1)}s).`);
+  addLog(`⚔️ Xuất quân từ <b>${origin.name}</b> đánh <b>${targetObj.name}</b> (${sec.toFixed(1)}s).`);
   render();
 }
 
@@ -1280,16 +1452,17 @@ function resolveBattle(m) {
     state.res.gold += e.reward.gold + lckBonus;
     h.exp += e.reward.exp;
 
-    let hpLoss = Math.max(5, Math.floor((e.power / myPow) * 26));
-    if (state.activeBuffs.shield) hpLoss = Math.ceil(hpLoss * 0.5);
-    h.hp = Math.max(10, h.hp - hpLoss);
+    // Rớt vật phẩm hiếm thăng hoa
+    if (Math.random() < 0.35) { state.rareMats.dragonScale = (state.rareMats.dragonScale || 0) + 1; }
+    if (Math.random() < 0.18) { state.rareMats.starStone = (state.rareMats.starStone || 0) + 1; }
+    if (Math.random() < 0.08) { state.rareMats.phoenixCore = (state.rareMats.phoenixCore || 0) + 1; }
 
-    let msg = `<span class="log-win">[THẮNG]</span> <b>${e.name}</b> (+${e.reward.gold + lckBonus} Vàng, +${e.reward.exp} KN).`;
+    let msg = `<span class="log-win">[THẮNG]</span> <b>${e.name}</b> (+${e.reward.gold + lckBonus}V, +${e.reward.exp}KN).`;
     if (Math.random() < e.dropRate) {
       const tpl = LOOT_POOL[Math.floor(Math.random() * LOOT_POOL.length)];
-      const item = { ...tpl, uid: "it_" + Date.now() + "_" + Math.floor(Math.random() * 999) };
+      const item = { ...tpl, uid: "it_" + Date.now() + "_" + Math.floor(Math.random() * 999), tier: 0 };
       state.inventory.unshift(item);
-      msg += ` <span class="log-loot">Rớt đồ: ${item.name}!</span>`;
+      msg += ` <span class="log-loot">Rớt: ${item.name}!</span>`;
     }
     addLog(msg);
 
@@ -1297,25 +1470,42 @@ function resolveBattle(m) {
       h.exp -= h.expNext; h.lvl += 1; h.expNext = Math.floor(h.expNext * 1.45);
       h.maxHp += 20 + h.stars * 5; h.hp = h.maxHp;
       h.atk += 3 + h.stars; h.def += 2 + h.stars; h.int += 2; h.vit += 2; h.agi += 2; h.lck += 1;
-      addLog(`<span class="log-loot">★ ${h.name} lên cấp ${h.lvl}!</span>`);
+      addLog(`<span class="log-loot">★ ${h.name} lên Lv.${h.lvl}!</span>`);
     }
   } else {
     h.hp = Math.max(5, h.hp - 35);
-    // Đưa lính thương vào Nhà Cứu Thương
-    let woundedAdded = 0;
+    let savedTotal = 0;
     UNITS.forEach(u => {
       if (srcArmy[u.id] > 0) {
         const lost = Math.max(1, Math.floor(srcArmy[u.id] * 0.25));
         srcArmy[u.id] = Math.max(0, srcArmy[u.id] - lost);
         const saved = Math.ceil(lost * rescueRate);
         state.wounded[u.id] = (state.wounded[u.id] || 0) + saved;
-        woundedAdded += saved;
+        savedTotal += saved;
       }
     });
-    addLog(`<span class="log-lose">[THUA]</span> ${e.name} (địch ${e.power} &gt; bạn ${myPow}). Đã cứu ${woundedAdded} lính vào Nhà Cứu Thương.`);
+    addLog(`<span class="log-lose">[THUA]</span> ${e.name}. Cứu ${savedTotal} lính vào Nhà Cứu Thương.`);
   }
   state.activeBuffs.rage = false;
   state.activeBuffs.shield = false;
+}
+
+// 5 Bot tự động hành động cạnh tranh
+let botTickAcc = 0;
+function runBotAI() {
+  if (!state || !state.bots) return;
+  const bot = state.bots[Math.floor(Math.random() * state.bots.length)];
+  const r = Math.random();
+  if (r < 0.45) {
+    bot.power += randBetween(12, 35);
+    addLog(`<span class="log-bot">🤖 ${bot.name} vừa farm quái (Lực chiến: ${bot.power}).</span>`);
+  } else if (r < 0.75) {
+    bot.lv = Math.min(30, bot.lv + (Math.random() < 0.3 ? 1 : 0));
+    addLog(`<span class="log-bot">🤖 ${bot.name} nâng cấp doanh trại (Lv.${bot.lv}).</span>`);
+  } else {
+    bot.power += 25;
+    addLog(`<span class="log-bot">🤖 ${bot.name} chiếm đóng mỏ tài nguyên mới!</span>`);
+  }
 }
 
 function upgradeHeroStat(stat) {
@@ -1331,7 +1521,6 @@ function healHero() {
   pay({ wood: 0, stone: 0, iron: 0, gold: 30 });
   const h = getActiveHero();
   h.hp = h.maxHp;
-  addLog(`${h.name} đã hồi đầy Sinh lực.`);
   render();
 }
 
@@ -1352,7 +1541,7 @@ function changeRace() {
 }
 
 function resetGame() {
-  if (!confirm("Xóa toàn bộ tiến độ của tài khoản này và chơi lại?")) return;
+  if (!confirm("Xóa toàn bộ tiến độ của tài khoản này?")) return;
   state = getDefaultState(currentUser);
   buildWorld(state.buildings.castle);
   saveGame(); render();
@@ -1363,36 +1552,74 @@ function zoomMini(delta) {
   document.getElementById("minimapCanvas").style.transform = `scale(${miniZoom})`;
 }
 
+// Vẽ bản đồ mini nổi khối 3D hình chữ S Việt Nam
 function drawMinimap() {
   const canvas = document.getElementById("minimapCanvas");
   const ctx = canvas.getContext("2d");
+  const cw = canvas.width, ch = canvas.height;
+  const sx = cw / MAP_SIZE, sy = ch / MAP_SIZE;
+  const lv = state ? state.buildings.castle : 1;
+
+  // Nền biển Đông xanh sâu
+  const seaGrad = ctx.createRadialGradient(cw * 0.5, ch * 0.5, 10, cw * 0.5, ch * 0.5, cw * 0.75);
+  seaGrad.addColorStop(0, "#2471a3");
+  seaGrad.addColorStop(1, "#0b2d48");
+  ctx.fillStyle = seaGrad;
+  ctx.fillRect(0, 0, cw, ch);
+
+  // Lớp đổ bóng nổi khối 3D cho đất liền Việt Nam
+  ctx.fillStyle = "rgba(0,0,0,0.42)";
   for (let i = 0; i < WORLD.length; i++) {
     const t = WORLD[i];
-    if (t.type === "grass") ctx.fillStyle = ((t.x + t.y) % 2 === 0) ? "#6b9c56" : "#62914d";
-    else if (t.type === "forest") ctx.fillStyle = "#356632";
-    else if (t.type === "mountain") ctx.fillStyle = "#7f8c8d";
+    if (t.type !== "sea") {
+      ctx.fillRect(t.x * sx + 2, t.y * sy + 3, sx + 0.5, sy + 0.5);
+    }
+  }
+
+  // Lớp đất liền Việt Nam (vùng đã mở khóa sáng màu, vùng chưa mở tối mờ)
+  for (let i = 0; i < WORLD.length; i++) {
+    const t = WORLD[i];
+    if (t.type === "sea") continue;
+    const unlocked = isTileUnlocked(t.x, t.y, lv);
+    if (!unlocked) {
+      ctx.fillStyle = "rgba(35, 50, 42, 0.75)";
+    } else if (t.type === "grass") ctx.fillStyle = "#52be80";
+    else if (t.type === "forest") ctx.fillStyle = "#229954";
+    else if (t.type === "mountain") ctx.fillStyle = "#95a5a6";
     else if (t.type === "river") ctx.fillStyle = "#3498db";
-    else if (t.type === "lake") ctx.fillStyle = "#1f618d";
-    else if (t.type === "cave") ctx.fillStyle = "#5d4037";
+    else if (t.type === "cave") ctx.fillStyle = "#6e2c00";
     else if (t.type === "straw") ctx.fillStyle = "#d4ac0d";
+    else if (t.type === "resNode") ctx.fillStyle = "#f39c12";
     else if (t.type === "enemy") ctx.fillStyle = "#e74c3c";
     else if (t.type === "boss") ctx.fillStyle = "#9b59b6";
+    else if (t.type === "bot") ctx.fillStyle = "#ff7979";
     else if (t.type === "bunker") ctx.fillStyle = "#2ecc71";
     else if (t.type === "castle") ctx.fillStyle = "#f1c40f";
-    ctx.fillRect(t.x, t.y, 1, 1);
+    ctx.fillRect(t.x * sx, t.y * sy, sx + 0.4, sy + 0.4);
   }
-  ctx.fillStyle = "#fff176";
-  ctx.fillRect(CASTLE_POS.x - 1, CASTLE_POS.y - 1, 3, 3);
-  ctx.fillStyle = "#ff00ff";
-  BOSSES.forEach(b => ctx.fillRect(b.x - 1, b.y - 1, 3, 3));
 
+  // Thành chính nổi bật
+  ctx.fillStyle = "#fff176";
+  ctx.beginPath();
+  ctx.arc(CASTLE_POS.x * sx, CASTLE_POS.y * sy, 4.5, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Boss
+  BOSSES.forEach(b => {
+    if (isTileUnlocked(b.x, b.y, lv)) {
+      ctx.fillStyle = "#e056fd";
+      ctx.fillRect(b.x * sx - 2, b.y * sy - 2, 5, 5);
+    }
+  });
+
+  // Đường hành quân
   if (state && state.marches) {
     state.marches.forEach(m => {
       ctx.strokeStyle = m.type === "scout" ? "#70d6ff" : "#ffd700";
-      ctx.lineWidth = 1.2;
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.moveTo(m.fromX + 0.5, m.fromY + 0.5);
-      ctx.lineTo(m.destX + 0.5, m.destY + 0.5);
+      ctx.moveTo(m.fromX * sx, m.fromY * sy);
+      ctx.lineTo(m.destX * sx, m.destY * sy);
       ctx.stroke();
     });
   }
@@ -1401,41 +1628,54 @@ function drawMinimap() {
 function drawWorldCanvas() {
   const canvas = document.getElementById("worldCanvas");
   const ctx = canvas.getContext("2d");
+  const lv = state ? state.buildings.castle : 1;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
   for (let i = 0; i < WORLD.length; i++) {
     const t = WORLD[i];
     const px = t.x * TILE_PX;
     const py = t.y * TILE_PX;
+    const unlocked = isTileUnlocked(t.x, t.y, lv);
+
+    if (t.type === "sea") {
+      ctx.fillStyle = ((t.x + t.y) % 2 === 0) ? "#1b4f72" : "#154360";
+      ctx.fillRect(px, py, TILE_PX, TILE_PX);
+      continue;
+    }
+
+    if (!unlocked) {
+      ctx.fillStyle = "#2b3830";
+      ctx.fillRect(px, py, TILE_PX, TILE_PX);
+      continue;
+    }
+
     if (t.type === "grass") ctx.fillStyle = ((t.x + t.y) % 2 === 0) ? "#7aa862" : "#719e59";
     else if (t.type === "forest") ctx.fillStyle = "#3f7038";
     else if (t.type === "mountain") ctx.fillStyle = "#7f8c8d";
     else if (t.type === "river") ctx.fillStyle = "#3498db";
-    else if (t.type === "lake") ctx.fillStyle = "#1f618d";
     else if (t.type === "cave") ctx.fillStyle = "#5d4037";
     else if (t.type === "straw") ctx.fillStyle = "#b7950b";
+    else if (t.type === "resNode") ctx.fillStyle = "#d68910";
     else if (t.type === "castle") ctx.fillStyle = "#f2d16b";
     else if (t.type === "bunker") ctx.fillStyle = "#27ae60";
+    else if (t.type === "bot") ctx.fillStyle = "#f1948a";
     else if (t.type === "enemy") ctx.fillStyle = "#d98880";
     else if (t.type === "boss") ctx.fillStyle = "#8e44ad";
     ctx.fillRect(px, py, TILE_PX, TILE_PX);
 
-    ctx.strokeStyle = "rgba(0,0,0,0.12)";
+    ctx.strokeStyle = "rgba(0,0,0,0.1)";
     ctx.strokeRect(px, py, TILE_PX, TILE_PX);
 
     if (t.type === "castle") { ctx.font = "16px serif"; ctx.fillText("🏰", px + 3, py + 18); }
     else if (t.type === "bunker") { ctx.font = "14px serif"; ctx.fillText("🛡️", px + 4, py + 17); }
+    else if (t.type === "bot") { ctx.font = "14px serif"; ctx.fillText("🤖", px + 4, py + 17); }
     else if (t.type === "boss") { ctx.font = "16px serif"; ctx.fillText("🐲", px + 3, py + 18); }
+    else if (t.type === "resNode") { ctx.font = "13px serif"; ctx.fillText("⛏️", px + 4, py + 17); }
     else if (t.type === "enemy") { ctx.font = "14px serif"; ctx.fillText("👹", px + 4, py + 17); }
     else if (t.type === "mountain") { ctx.font = "13px serif"; ctx.fillText("⛰", px + 4, py + 17); }
     else if (t.type === "cave") { ctx.font = "13px serif"; ctx.fillText("🕳", px + 4, py + 17); }
     else if (t.type === "straw") { ctx.font = "13px serif"; ctx.fillText("🌾", px + 4, py + 17); }
     else if (t.type === "forest") { ctx.font = "12px serif"; ctx.fillText("🌲", px + 5, py + 16); }
-
-    if (t.enemy && t.type !== "boss" && t.type !== "enemy") {
-      ctx.fillStyle = t.scouted ? "#e74c3c" : "#f1c40f";
-      ctx.beginPath(); ctx.arc(px + TILE_PX - 5, py + 5, 3.5, 0, Math.PI * 2); ctx.fill();
-    }
   }
 
   ctx.strokeStyle = "#ffffff";
@@ -1479,6 +1719,12 @@ function tick() {
   }
   state.lastTick = now;
 
+  botTickAcc += elapsedSec;
+  if (botTickAcc >= 25) {
+    botTickAcc = 0;
+    runBotAI();
+  }
+
   if (state.queue && now >= state.queue.endTime) {
     const q = state.queue;
     state.queue = null;
@@ -1486,7 +1732,7 @@ function tick() {
       state.buildings[q.target] = Math.min(MAX_BUILDING_LVL, state.buildings[q.target] + 1);
       if (q.target === "castle") {
         buildWorld(state.buildings.castle);
-        addLog(`<span class="log-win">🏰 Lâu Đài Chính lên Lv.${state.buildings.castle}! Bản đồ mở rộng, tối đa ${getMaxMarches(state.buildings.castle)} đạo quân.</span>`);
+        addLog(`<span class="log-win">🏰 Lâu Đài lên Lv.${state.buildings.castle}! Mở rộng bản đồ Việt Nam.</span>`);
       } else {
         addLog(`<span class="log-win">Hoàn tất nâng cấp!</span> Đạt cấp ${state.buildings[q.target]}.`);
       }
@@ -1524,9 +1770,10 @@ function render() {
   if (!state) return;
   const rates = getRatesPerMin();
   const maxM = getMaxMarches(state.buildings.castle);
+  const activeM = getActiveMarchCount();
 
   document.getElementById("raceDisplay").textContent = "Chủng tộc: " + state.race;
-  document.getElementById("marchLimitBadge").textContent = `Đạo quân: ${state.marches.length}/${maxM}`;
+  document.getElementById("marchLimitBadge").textContent = `Đạo quân: ${activeM}/${maxM}`;
   document.getElementById("resWood").textContent = Math.floor(state.res.wood).toLocaleString("vi-VN");
   document.getElementById("resStone").textContent = Math.floor(state.res.stone).toLocaleString("vi-VN");
   document.getElementById("resIron").textContent = Math.floor(state.res.iron).toLocaleString("vi-VN");
@@ -1552,7 +1799,7 @@ function render() {
   const mp = document.getElementById("marchesPanel");
   if (state.marches.length > 0) {
     mp.classList.remove("hidden");
-    document.getElementById("marchCountTxt").textContent = `${state.marches.length}/${maxM}`;
+    document.getElementById("marchCountTxt").textContent = `${activeM}/${maxM}`;
     document.getElementById("marchesList").innerHTML = state.marches.map(m => {
       const remain = Math.max(0, Math.ceil((m.endTime - Date.now()) / 1000));
       const pct = Math.min(100, ((m.totalSec - remain) / m.totalSec) * 100);
@@ -1611,9 +1858,9 @@ function render() {
   const h = getActiveHero();
   const eq = getEquipBonus();
   document.getElementById("heroAvatar").textContent = h.avatar;
-  document.getElementById("heroName").textContent = `${h.name} - Cấp ${h.lvl} (Lực chiến: ${getHeroPower()})`;
+  document.getElementById("heroName").textContent = `${h.name} - Lv.${h.lvl} (LC: ${getHeroPower()})`;
   document.getElementById("heroStars").textContent = "⭐".repeat(h.stars);
-  document.getElementById("heroStats").innerHTML = `Sinh lực: <b>${h.hp}/${h.maxHp}</b> | KN: ${h.exp}/${h.expNext}`;
+  document.getElementById("heroStats").innerHTML = `HP: <b>${h.hp}/${h.maxHp}</b> | KN: ${h.exp}/${h.expNext}`;
   document.getElementById("heroDetailStats").innerHTML = `
     <span>⚔️ Công: <b>${h.atk} (+${eq.atk})</b></span>
     <span>🛡️ Thủ: <b>${h.def} (+${eq.def})</b></span>
@@ -1629,9 +1876,27 @@ function render() {
     const it = state.equipped[slot];
     return `<div class="equip-slot">
       <b>${EQUIP_SLOT_NAMES[slot]}</b>
-      ${it ? `<div class="rarity-${it.rarity}">${it.name}</div><div>+${it.atk}C/+${it.def}T</div><button class="action btn-warn" style="padding:2px 6px; font-size:10px; margin-top:3px;" onclick="unequipSlot('${slot}')">Tháo</button>` : `<div style="color:#999;">Trống</div>`}
+      ${it ? `<div class="rarity-${it.rarity}">${it.name}${it.tier ? ` +${it.tier}` : ""}</div><div>+${it.atk}C/+${it.def}T</div>${it.skill ? `<div style="font-size:9.5px;color:#6c3483;">${it.skill}</div>` : ""}<button class="action btn-warn" style="padding:2px 6px; font-size:10px; margin-top:3px;" onclick="unequipSlot('${slot}')">Tháo</button>` : `<div style="color:#999;">Trống</div>`}
     </div>`;
   }).join("");
+
+  // Nhà thăng hoa trang bị & mua vật phẩm hiếm
+  const matHtml = RARE_MATS.map(m => `
+    <div class="rare-mat-card">
+      <div>${m.icon} <b>${m.name}</b>: ${state.rareMats[m.id] || 0}</div>
+      <button class="action btn-gold" style="padding:2px 6px;font-size:10px;margin-top:4px;" onclick="buyRareMat('${m.id}')">Mua (${m.buyGold}V)</button>
+    </div>`).join("");
+  const ascendBtns = Object.keys(EQUIP_SLOT_NAMES).map(slot => {
+    const it = state.equipped[slot];
+    if (!it) return "";
+    const tier = it.tier || 0;
+    const rate = Math.min(95, Math.max(15, 85 - tier * 13) + Math.min(20, (state.buildings.ascend - 1) * 2));
+    return `<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:3px 0;">
+      <span>${EQUIP_SLOT_NAMES[slot]}: <b>${it.name} (+${tier})</b> • Tỷ lệ: ${rate}%</span>
+      <button class="action btn-purple" style="padding:3px 8px;font-size:11px;" ${tier >= 6 ? "disabled" : ""} onclick="ascendItem('${slot}')">Thăng hoa (${120*(tier+1)}V)</button>
+    </div>`;
+  }).join("") || `<div class="card-desc">Hãy mặc trang bị để thăng hoa.</div>`;
+  document.getElementById("ascensionHouse").innerHTML = `<div class="rare-mat-box">${matHtml}</div>${ascendBtns}`;
 
   document.getElementById("skillList").innerHTML = SKILLS.map(sk => {
     const active = state.activeBuffs[sk.id];
@@ -1657,7 +1922,7 @@ function render() {
       </div>
       <div class="hero-skill-tag"><b>${hero.skill}</b></div>
       <div class="btn-row">
-        <button class="action" style="flex:1;" ${isAct ? "disabled" : ""} onclick="selectActiveHero('${hero.uid}')">${isAct ? "Đang xuất trận" : "Chọn xuất trận"}</button>
+        <button class="action" style="flex:1;" ${isAct ? "disabled" : ""} onclick="selectActiveHero('${hero.uid}')">${isAct ? "Đang xuất trận" : "Chọn"}</button>
         <button class="action btn-warn" onclick="deleteHero('${hero.uid}')">Xóa</button>
       </div>
     </div>`;
@@ -1665,20 +1930,23 @@ function render() {
 
   document.getElementById("inventoryList").innerHTML = state.inventory.length
     ? state.inventory.map(it => `<div class="card">
-        <div class="card-title rarity-${it.rarity}">🎁 ${it.name} (${EQUIP_SLOT_NAMES[it.slot]})</div>
-        <div class="card-desc">+${it.atk} Tấn công | +${it.def} Phòng thủ</div>
-        <button class="action" onclick="equipItem('${it.uid}')">Trang bị</button>
+        <div class="card-title rarity-${it.rarity}">🎁 ${it.name}${it.tier ? ` +${it.tier}` : ""} (${EQUIP_SLOT_NAMES[it.slot]})</div>
+        <div class="card-desc">+${it.atk} Công | +${it.def} Thủ ${it.race ? `| Độc quyền: <b>${it.race}</b>` : ""}</div>
+        <div class="btn-row">
+          <button class="action" style="flex:1;" onclick="equipItem('${it.uid}')">Trang bị</button>
+          <button class="action btn-gold" onclick="sellItem('${it.uid}')">Bán (+${(it.rarity||1)*55 + (it.tier||0)*40}V)</button>
+        </div>
       </div>`).join("")
     : `<div class="card-desc">Túi trống.</div>`;
 
-  document.getElementById("bunkerList").innerHTML = state.bunkers.map(b => {
+  // Hầm trú ẩn nằm gọn dưới thông tin bản đồ
+  document.getElementById("bunkerListSide").innerHTML = state.bunkers.map(b => {
     const total = sumArmyObj(b.army);
-    return `<div class="card">
-      <div class="card-title">🛡️ ${b.name}</div>
-      <div class="card-desc">Lính đang trú ẩn: <b>${total}</b> (Bộ:${b.army.swordsman} Cung:${b.army.archer} Kỵ:${b.army.knight} Rồng:${b.army.dragon})</div>
-      <div class="btn-row">
-        <button class="action" style="flex:1;" onclick="switchTab('map', document.querySelectorAll('.tab-btn')[3]); centerMapOn(${b.x},${b.y}); selectMapTile(${b.x},${b.y});">Gửi quân</button>
-        <button class="action btn-gold" style="flex:1;" ${total <= 0 ? "disabled" : ""} onclick="recallBunker('${b.id}')">Thu hồi về</button>
+    return `<div class="map-bunker-item">
+      <div style="display:flex;justify-content:space-between;"><b>🛡️ ${b.name}</b><span>${total} lính</span></div>
+      <div class="btn-row" style="margin-top:4px;">
+        <button class="action" style="flex:1;padding:3px;font-size:10.5px;" onclick="centerMapOn(${b.x},${b.y}); selectMapTile(${b.x},${b.y});">Chọn</button>
+        <button class="action btn-gold" style="flex:1;padding:3px;font-size:10.5px;" ${total <= 0 ? "disabled" : ""} onclick="recallBunker('${b.id}')">Thu hồi</button>
       </div>
     </div>`;
   }).join("");
